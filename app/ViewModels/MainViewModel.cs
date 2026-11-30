@@ -1098,6 +1098,44 @@ public sealed partial class MainViewModel : ObservableObject
                 Status = _nodes.TryGetValue(r.Id, out var no) ? no.Status : null,
             }), this);
 
+    /// <summary>
+    /// O botão da barra da árvore: Obter (fetch) em todos os repositórios, e o status de cada
+    /// um assim que o dele volta. A varredura do cronômetro continua sem rede.
+    /// </summary>
+    [RelayCommand]
+    private async Task ObterTodos()
+    {
+        var repos = _ws.Repos.ToList();
+        if (Scanning || repos.Count == 0) return;
+
+        Scanning = true;
+        Avisar("andamento", "Obter em andamento…", repos.Count == 1 ? "1 repositório" : $"{repos.Count} repositórios");
+        try
+        {
+            var resultados = await Task.WhenAll(repos.Select(async repo =>
+            {
+                var resultado = await NaFilaDoGitAsync(() => Lote.ExecutarAsync(repo.Path, OperacaoEmLote.Obter));
+                var (_, depois) = await StatusNaFilaAsync(repo);
+                if (depois is not null) ApplyStatus(repo.Id, depois);
+                return (repo.Name, resultado, depois);
+            }));
+
+            var aviso = MensagensGit.ObtidoEmTodos(resultados);
+            Avisar(resultados.Any(r => r.resultado.Situacao == "erro") ? "erro" : "sucesso", aviso.Titulo, aviso.Detalhe);
+            AtualizarCartoesDoPainel();
+            // obter não mexe nos arquivos: só o histórico (as branches remotas) pode ter mudado
+            if (SelectedTab == 1 && History is not null) await History.LoadAsync(soSeMudou: true);
+        }
+        catch (Exception e)
+        {
+            Notify(e.Message, true);
+        }
+        finally
+        {
+            Scanning = false;
+        }
+    }
+
     /// <summary>Pastas de trabalho do repositório aberto. Uma delas pode ter entrado na árvore.</summary>
     [RelayCommand]
     private async Task OpenWorktrees()
@@ -1245,7 +1283,7 @@ public sealed partial class MainViewModel : ObservableObject
             },
         });
 
-        Acao("Atualizar todos os repositórios", "varre o status de todos", RefreshAllCommand);
+        Acao("Obter em todos os repositórios", "fetch no remoto de cada um", ObterTodosCommand);
         Acao("Adicionar repositório…", "pasta local ou clone do GitHub", AddRepoCommand);
         Acao("Novo grupo…", "", AddGroupCommand);
         Acao("Configurações…", "", OpenSettingsCommand);
@@ -2023,7 +2061,6 @@ public sealed partial class MainViewModel : ObservableObject
     /// </summary>
     private bool _varrendo;
 
-    [RelayCommand]
     public Task RefreshAllAsync() => VarrerAsync(automatica: false);
 
     /// <summary>
@@ -2070,6 +2107,9 @@ public sealed partial class MainViewModel : ObservableObject
     private Task VarrerAsync(bool automatica)
     {
         if (_ws.Repos.Count == 0) return Task.CompletedTask;
+
+        // no meio do Obter de todos, a automática leria o status antes da rede e gravaria por cima do novo
+        if (automatica && Scanning && !_varrendo) return Task.CompletedTask;
 
         // Quem chega no meio de uma varredura espera a mesma, em vez de voltar na hora de
         // mãos vazias: era assim que "Atualizar" clicado durante a varredura automática

@@ -260,6 +260,46 @@ public class LoteTests
         }
     }
 
+    /// <summary>
+    /// O botão da barra da árvore: antes ele só relia o disco, e o commit novo no remoto não
+    /// aparecia até alguém obter repositório por repositório.
+    /// </summary>
+    [Fact]
+    public async Task Obter_em_todos_traz_o_remoto_de_cada_um_e_o_erro_de_um_nao_para_os_outros()
+    {
+        var (raiz, colega, meu) = await Cenario("a");
+        var home = Path.Combine(raiz, "home");
+        var antes = Environment.GetEnvironmentVariable("GREPOS_HOME");
+        Environment.SetEnvironmentVariable("GREPOS_HOME", home);
+        try
+        {
+            var quebrado = Path.Combine(raiz, "quebrado"); // pasta que não é repositório
+            Directory.CreateDirectory(quebrado);
+
+            var main = new MainViewModel(new FakeDialogs());
+            main.AddRepository(meu, "Meu", null);
+            main.AddRepository(quebrado, "Quebrado", null);
+            await main.RefreshAllAsync();
+
+            await Commit(colega, "novo.txt", "do colega");
+            await Git(colega, "push", "-q");
+
+            await main.ObterTodosCommand.ExecuteAsync(null);
+
+            var no = main.Tree.OfType<RepoNode>().Single(n => n.Repo.Name == "Meu");
+            Assert.Equal(1, no.Status!.Behind);
+            Assert.False(main.Scanning);
+            Assert.Equal("erro", main.StatusTipo);
+            Assert.Equal("Obter concluído, 1 com erro", main.StatusTitulo);
+            Assert.StartsWith("1 repositório obtido; commits para puxar em Meu. Erro em Quebrado:", main.StatusMessage);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("GREPOS_HOME", antes);
+            Limpar(Path.GetDirectoryName(raiz)!);
+        }
+    }
+
     [Fact]
     public async Task Desmarcado_fica_de_fora_e_obter_nao_pede_confirmacao()
     {

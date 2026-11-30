@@ -29,6 +29,30 @@ public class MensagensGitTests
     }
 
     [Fact]
+    public void Obter_em_todos_diz_onde_ha_o_que_puxar_e_onde_deu_erro()
+    {
+        var ok = ResultadoDoLote.Ok("obtido");
+        Assert.Equal(new Aviso("Obter concluído", "2 repositórios obtidos, nada novo para puxar."),
+            MensagensGit.ObtidoEmTodos(new[] { ("A", ok, (RepoStatus?)S()), ("B", ok, null) }));
+
+        Assert.Equal(new Aviso("Obter concluído", "1 repositório obtido; commits para puxar em A."),
+            MensagensGit.ObtidoEmTodos(new[] { ("A", ok, (RepoStatus?)S(behind: 2)) }));
+
+        var seis = Enumerable.Range(1, 6).Select(i => ($"R{i}", ok, (RepoStatus?)S(behind: 1))).ToArray();
+        Assert.Equal("6 repositórios obtidos; commits para puxar em R1, R2, R3, R4, R5 e mais 1.",
+            MensagensGit.ObtidoEmTodos(seis).Detalhe);
+
+        var semRede = ResultadoDoLote.Erro("fatal: unable to access 'x': Could not resolve host: github.com");
+        var umErro = MensagensGit.ObtidoEmTodos(new[] { ("A", ok, (RepoStatus?)S(behind: 1)), ("B", semRede, null) });
+        Assert.Equal("Obter concluído, 1 com erro", umErro.Titulo);
+        Assert.Equal("1 repositório obtido; commits para puxar em A. Erro em B: Sem conexão com o servidor. " +
+                     "Confira a internet ou a VPN e tente de novo.", umErro.Detalhe);
+
+        var doisErros = MensagensGit.ObtidoEmTodos(new[] { ("B", semRede, (RepoStatus?)null), ("C", semRede, null) });
+        Assert.StartsWith("0 repositórios obtidos, nada novo para puxar. Erro em B e C. B: Sem conexão", doisErros.Detalhe);
+    }
+
+    [Fact]
     public void F5_tem_aviso_proprio_com_os_dois_lados()
     {
         const string t = "Alterações verificadas";

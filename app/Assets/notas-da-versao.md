@@ -1,3 +1,6 @@
+## 1.0.0.70 — 30/11/2026
+- **Obter em todos**: o botão ao lado de "Novo grupo", no alto da lista de repositórios, agora faz o **Obter** (fetch) em todos os repositórios de uma vez. Antes ele só relia as pastas no disco, e o que chegava no remoto só aparecia depois de obter repositório por repositório. Cada repositório se atualiza na lista assim que o dele termina, e no fim o aviso diz quantos vieram, onde há commits para puxar e onde deu erro. Ele não puxa nada: os seus arquivos ficam como estão.
+
 ## 1.0.0.69 — 19/11/2026
 - **Atualizar num clique só**: o ícone de atualização na barra de status agora procura a versão nova e, se houver, já pergunta se você quer atualizar. Antes ele só avisava, e era preciso clicar depois no convite ao lado. O convite e o **Procurar atualização** da paleta fazem o mesmo.
 - **Preferências viraram Configurações**, no mesmo visual do GNotas e do GTerm: cada seção da lista tem o seu ícone, a escolhida aparece num cartão, e cada campo traz embaixo uma explicação do que faz. Tema, densidade, estilo da árvore e a aba que abre primeiro viraram botões lado a lado.

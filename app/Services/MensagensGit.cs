@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using GRepos.Models;
@@ -38,6 +39,36 @@ public static class MensagensGit
             ? new Aviso("Obter concluído", $"Há {Commits(depois.Behind)} no remoto para puxar em {depois.Branch}.")
             : new Aviso("Obter concluído", $"Nada novo no remoto para {depois.Branch}.");
     }
+
+    /// <summary>
+    /// O Obter de todos os repositórios num aviso só: quantos vieram, onde ficou algo para
+    /// puxar e onde deu erro, com o motivo do primeiro.
+    /// </summary>
+    public static Aviso ObtidoEmTodos(IReadOnlyList<(string Nome, ResultadoDoLote Resultado, RepoStatus? Depois)> repos)
+    {
+        var erros = repos.Where(r => r.Resultado.Situacao == "erro").ToList();
+        var obtidos = repos.Count - erros.Count;
+        var aPuxar = repos.Where(r => r.Resultado.Situacao != "erro" && r.Depois is { Behind: > 0 })
+                          .Select(r => r.Nome).ToList();
+
+        var detalhe = (obtidos == 1 ? "1 repositório obtido" : $"{obtidos} repositórios obtidos") +
+                      (aPuxar.Count == 0 ? ", nada novo para puxar." : $"; commits para puxar em {Nomes(aPuxar)}.");
+        if (erros.Count == 0) return new Aviso("Obter concluído", detalhe);
+
+        var motivo = $"{erros[0].Nome}: {Erro("obter", erros[0].Resultado.Mensagem).Detalhe}";
+        return new Aviso($"Obter concluído, {erros.Count} com erro",
+            erros.Count == 1
+                ? $"{detalhe} Erro em {motivo}"
+                : $"{detalhe} Erro em {Nomes(erros.Select(e => e.Nome).ToList())}. {motivo}");
+    }
+
+    /// <summary>"A, B e C"; passando de cinco, "A, B, C, D, E e mais N": o aviso tem uma linha.</summary>
+    private static string Nomes(IReadOnlyList<string> nomes) => nomes.Count switch
+    {
+        1 => nomes[0],
+        <= 5 => string.Join(", ", nomes.Take(nomes.Count - 1)) + " e " + nomes[^1],
+        _ => string.Join(", ", nomes.Take(5)) + $" e mais {nomes.Count - 5}",
+    };
 
     /// <summary>
     /// F5: aviso próprio, separado do "Obter" do botão. Diz os dois lados — o que há

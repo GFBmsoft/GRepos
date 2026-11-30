@@ -116,7 +116,7 @@ public class FlickerDiagnosticoTests
 
     /// <summary>
     /// A varredura do cronômetro acontece sozinha a cada minuto. Se ela mexer no
-    /// Scanning, o botão "Atualizar todos" acinzenta e volta por conta própria — e de
+    /// Scanning, o botão "Obter em todos" acinzenta e volta por conta própria — e de
     /// fora parece que alguém clicou nele.
     /// </summary>
     [Fact]
