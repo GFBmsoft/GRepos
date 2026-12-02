@@ -1,3 +1,7 @@
+## 1.0.0.72 — 02/12/2026
+- **Obter por grupo na paleta**: no Ctrl+P, **Obter em …** faz o Obter (fetch) nos repositórios de um grupo sem abrir a janela do lote. Aparece para os grupos com mais de um repositório.
+- O botão **Obter** do painel do grupo fica cinza enquanto outro Obter está rodando, como o da barra da lista. Antes ele parecia ativo, mas o clique não fazia nada.
+
 ## 1.0.0.71 — 02/12/2026
 - **Obter por grupo**: com o botão direito num grupo da lista, **Obter em …** faz o Obter (fetch) só nos repositórios daquele grupo e dos subgrupos dele. O painel do grupo ganhou o mesmo botão, **Obter**, ao lado de **Em lote…**.
 - **Esperando por você sem o erro 422**: se o Windows não entregava a credencial do GitHub quando o app abria, o cartão mostrava "GitHub respondeu 422" até fechar o app. Agora ele tenta de novo depois de um minuto, ou na hora pelo ↻ do painel, e, sem a credencial, diz o motivo em vez do código.

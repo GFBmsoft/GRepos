@@ -1179,6 +1179,31 @@ public class UiSmokeTests
         window.Close();
     }
 
+    /// <summary>O Obter do painel fica cinza enquanto outro Obter roda, como o da barra da árvore.</summary>
+    [AvaloniaFact]
+    public void Obter_do_painel_fica_cinza_durante_outro_obter()
+    {
+        var main = new MainViewModel(new FakeDialogs());
+        var cartoes = Enumerable.Range(1, 2).Select(i => new CartaoRepoViewModel(
+            new Repo { Id = "r" + i, Name = "Repo " + i }, new RepoStatus { Branch = "main" }, "#4F8CFF", main)
+        { CiSituacao = "nenhum" }).ToList();
+        var vm = new PainelViewModel("Módulos", "", cartoes, main);
+
+        var window = new Window { Width = 1000, Height = 700, DataContext = main, Content = new PainelView { DataContext = vm } };
+        window.Show();
+        window.UpdateLayout();
+
+        var obter = window.GetVisualDescendants().OfType<Button>().Single(b => b.Command == vm.ObterCommand);
+        Assert.True(obter.IsEnabled);
+
+        main.Scanning = true;
+        Assert.False(obter.IsEnabled);
+
+        main.Scanning = false;
+        Assert.True(obter.IsEnabled);
+        window.Close();
+    }
+
     [AvaloniaFact]
     public void PainelView_monta_vazio()
     {

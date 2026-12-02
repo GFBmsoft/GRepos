@@ -1259,6 +1259,13 @@ public sealed partial class MainViewModel : ObservableObject
             if (doGrupo.Count < 2) continue;
 
             var nome = NomeDoGrupo(grupo.Id);
+            if (!Scanning)
+                itens.Add(new ItemDaPaleta
+                {
+                    Tipo = "ação", Titulo = "Obter em " + nome,
+                    Detalhe = $"fetch no remoto de {doGrupo.Count} repositórios", Cor = grupo.Color,
+                    Executar = () => ObterEmAsync(doGrupo),
+                });
             itens.Add(new ItemDaPaleta
             {
                 Tipo = "lote", Titulo = "Em lote: " + nome,

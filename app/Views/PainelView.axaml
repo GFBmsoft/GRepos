@@ -13,9 +13,10 @@
         <TextBlock Text="{Binding Titulo}" FontSize="16" FontWeight="SemiBold" />
         <TextBlock Text="{Binding Subtitulo}" Classes="faint" FontSize="11.5" />
       </StackPanel>
-      <!-- o Obter da barra da árvore, só nos repositórios deste painel -->
+      <!-- o Obter da barra da árvore, só nos repositórios deste painel; cinza como ele durante outro Obter -->
       <Button Grid.Column="2" Classes="tiny azul" BorderThickness="1" BorderBrush="{DynamicResource Border}" VerticalAlignment="Center" Margin="8,0,0,0"
               IsVisible="{Binding PodeLote}" Command="{Binding ObterCommand}"
+              IsEnabled="{Binding !$parent[Window].DataContext.Scanning}"
               ToolTip.Tip="Obter (fetch) em todos os repositórios deste painel">
         <StackPanel Classes="comIcone">
           <TextBlock Classes="glifo" Text="{x:Static controls:Glifos.Obter}" />

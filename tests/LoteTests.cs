@@ -335,6 +335,45 @@ public class LoteTests
         }
     }
 
+    /// <summary>A paleta (Ctrl+P) tem o Obter de cada grupo, e o tira enquanto outro Obter roda.</summary>
+    [Fact]
+    public async Task Paleta_tem_o_Obter_do_grupo()
+    {
+        var (raiz, colega, meu) = await Cenario("a");
+        var outro = Path.Combine(raiz, "outro");
+        await Git(raiz, "clone", "-q", Path.Combine(raiz, "remoto.git"), outro);
+        var home = Path.Combine(raiz, "home");
+        var antes = Environment.GetEnvironmentVariable("GREPOS_HOME");
+        Environment.SetEnvironmentVariable("GREPOS_HOME", home);
+        try
+        {
+            var main = new MainViewModel(new FakeDialogs());
+            var grupo = main.CreateGroup("Módulos");
+            main.AddRepository(meu, "Meu", grupo);
+            main.AddRepository(outro, "Outro", grupo);
+            await main.RefreshAllAsync();
+
+            await Commit(colega, "novo.txt", "do colega");
+            await Git(colega, "push", "-q");
+
+            main.Scanning = true;
+            Assert.DoesNotContain(main.ItensDaPaleta(), i => i.Titulo == "Obter em Módulos");
+            main.Scanning = false;
+
+            var item = main.ItensDaPaleta().Single(i => i.Titulo == "Obter em Módulos");
+            Assert.Equal("fetch no remoto de 2 repositórios", item.Detalhe);
+            await item.Executar();
+
+            Assert.All(main.Tree.OfType<RepoNode>(), n => Assert.Equal(1, n.Status!.Behind));
+            Assert.Equal("Obter concluído", main.StatusTitulo);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("GREPOS_HOME", antes);
+            Limpar(Path.GetDirectoryName(raiz)!);
+        }
+    }
+
     [Fact]
     public async Task Desmarcado_fica_de_fora_e_obter_nao_pede_confirmacao()
     {
