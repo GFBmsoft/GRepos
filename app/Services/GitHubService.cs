@@ -271,8 +271,26 @@ public static partial class GitHubService
     private static readonly ConcurrentDictionary<string, (DateTime Quando, CiRun Run)> Cache = new();
     private static readonly TimeSpan Validade = TimeSpan.FromSeconds(90);
 
-    /// <summary>Token por usuário: o credential manager guarda um para cada conta.</summary>
-    private static readonly ConcurrentDictionary<string, string?> Tokens = new();
+    /// <summary>
+    /// Token por usuário: o credential manager guarda um para cada conta. A falta dele vale só
+    /// por <see cref="EsperaAposFalhaDoToken"/>: o Windows que não entregou a credencial numa
+    /// hora entrega na outra, e guardada até fechar o app a falha virava 422 no painel.
+    /// </summary>
+    private static readonly ConcurrentDictionary<string, (string? Token, DateTime Quando, string Falha)> Tokens = new();
+
+    internal static readonly TimeSpan EsperaAposFalhaDoToken = TimeSpan.FromMinutes(1);
+
+    /// <summary>O guardado ainda serve: o token, ou a falta dele há menos de um minuto.</summary>
+    internal static bool TokenAindaVale((string? Token, DateTime Quando, string Falha) guardado, DateTime agora) =>
+        !string.IsNullOrEmpty(guardado.Token) || agora - guardado.Quando < EsperaAposFalhaDoToken;
+
+    private static bool TokenGuardado(string usuario, out string? token)
+    {
+        token = null;
+        if (!Tokens.TryGetValue(usuario, out var guardado) || !TokenAindaVale(guardado, DateTime.UtcNow)) return false;
+        token = guardado.Token;
+        return true;
+    }
 
     private static HttpClient CriarCliente()
     {
@@ -339,14 +357,14 @@ public static partial class GitHubService
     /// </summary>
     private static Task<string?> TokenAsync(string usuario)
     {
-        if (Tokens.TryGetValue(usuario, out var guardado)) return Task.FromResult(guardado);
+        if (TokenGuardado(usuario, out var guardado)) return Task.FromResult(guardado);
 
         // Ao abrir o app, perfil, pendências e as esteiras pedem o token juntos, antes de o
         // primeiro voltar: eram oito credential managers (meio segundo de processador cada)
         // disputando a máquina com a varredura. Quem chega no meio espera a mesma busca.
         lock (TravaDosTokens)
         {
-            if (Tokens.TryGetValue(usuario, out guardado)) return Task.FromResult(guardado);
+            if (TokenGuardado(usuario, out guardado)) return Task.FromResult(guardado);
             if (TokensEmBusca.TryGetValue(usuario, out var emCurso)) return emCurso;
 
             var busca = BuscarTokenAsync(usuario);
@@ -388,6 +406,7 @@ public static partial class GitHubService
     {
         Tempos.Marcar($"credential fill: início ({usuario})");
         string? token = null;
+        var falha = "";
         try
         {
             var entrada = "protocol=https\nhost=github.com\n" +
@@ -403,12 +422,13 @@ public static partial class GitHubService
                 if (linha.StartsWith("password=", StringComparison.Ordinal))
                     token = linha[9..].Trim();
         }
-        catch (Exception)
+        catch (Exception e)
         {
             token = null; // repositório público ainda funciona sem token
+            falha = e.Message;
         }
 
-        Tokens[usuario] = token;
+        Tokens[usuario] = (token, DateTime.UtcNow, falha);
         Tempos.Marcar($"credential fill: fim ({usuario})");
         return token;
     }
@@ -428,7 +448,7 @@ public static partial class GitHubService
             $"protocol=https\nhost=github.com\nusername={usuario.Trim()}\npassword={token.Trim()}\n\n",
             ("GCM_INTERACTIVE", "never"), ("GIT_TERMINAL_PROMPT", "0"));
 
-        Tokens[usuario.Trim()] = token.Trim();
+        Tokens[usuario.Trim()] = (token.Trim(), DateTime.UtcNow, "");
         Cache.Clear();
     }
 
@@ -498,7 +518,16 @@ public static partial class GitHubService
     }
 
     public static bool TemTokenGuardado(string usuario) =>
-        Tokens.TryGetValue(usuario, out var t) && !string.IsNullOrEmpty(t);
+        Tokens.TryGetValue(usuario, out var t) && !string.IsNullOrEmpty(t.Token);
+
+    /// <summary>
+    /// Por que não há token da conta, para quem precisa dele e não pode seguir sem: a sessão do
+    /// Windows sem as credenciais tem remédio próprio, e o resto vai para Configurações → Contas.
+    /// </summary>
+    public static string SemToken(string usuario) =>
+        Tokens.TryGetValue(usuario, out var t) && t.Falha.Contains("Unable to persist credentials", StringComparison.OrdinalIgnoreCase)
+            ? MensagensGit.CofreIndisponivel
+            : $"Sem o token da conta {usuario}, o GitHub não sabe quem é você. Confira em Configurações → Contas.";
 
     /// <summary>Token salvo para o usuário (usado ao expandir {{token}} na URL do remoto).</summary>
     public static Task<string?> TokenDoUsuarioAsync(string usuario) => TokenAsync(usuario);
@@ -551,7 +580,13 @@ public static partial class GitHubService
         return run;
     }
 
-    public static void LimparCache() => Cache.Clear();
+    /// <summary>O Atualizar do painel: dados novos, e a conta sem token tenta de novo na hora.</summary>
+    public static void LimparCache()
+    {
+        Cache.Clear();
+        foreach (var (usuario, guardado) in Tokens)
+            if (string.IsNullOrEmpty(guardado.Token)) Tokens.TryRemove(usuario, out _);
+    }
 
     /// <summary>
     /// Qual execução representa o repositório na barra: a mais recente da branch, a não

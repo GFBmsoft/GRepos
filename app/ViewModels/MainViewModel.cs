@@ -1098,14 +1098,17 @@ public sealed partial class MainViewModel : ObservableObject
                 Status = _nodes.TryGetValue(r.Id, out var no) ? no.Status : null,
             }), this);
 
-    /// <summary>
-    /// O botão da barra da árvore: Obter (fetch) em todos os repositórios, e o status de cada
-    /// um assim que o dele volta. A varredura do cronômetro continua sem rede.
-    /// </summary>
+    /// <summary>O botão da barra da árvore: Obter em todos os repositórios.</summary>
     [RelayCommand]
-    private async Task ObterTodos()
+    private Task ObterTodos() => ObterEmAsync(_ws.Repos.ToList());
+
+    /// <summary>
+    /// Obter (fetch) nos repositórios dados, e o status de cada um assim que o dele volta: todos
+    /// (barra da árvore), os de um grupo (menu do grupo) ou os de um painel. A varredura do
+    /// cronômetro continua sem rede.
+    /// </summary>
+    public async Task ObterEmAsync(IReadOnlyList<Repo> repos)
     {
-        var repos = _ws.Repos.ToList();
         if (Scanning || repos.Count == 0) return;
 
         Scanning = true;
@@ -2141,17 +2144,8 @@ public sealed partial class MainViewModel : ObservableObject
                 pendentes.Remove(pronta);
                 var (repo, status) = await pronta;
                 if (pendentes.Count == total - 1) Tempos.Marcar("varredura: primeiro status");
-                if (status is not null)
-                {
-                    // guardado mesmo sem nó: o repositório pode estar num grupo recolhido
-                    _statusConhecido[repo.Id] = status;
-                    if (_nodes.TryGetValue(repo.Id, out var node))
-                    {
-                        node.Status = status;
-                        node.Refreshed();
-                    }
-                    if (CurrentRepo?.Id == repo.Id) RefreshHeaderBindings();
-                }
+                if (status is not null && GuardarStatus(repo.Id, status) && CurrentRepo?.Id == repo.Id)
+                    RefreshHeaderBindings();
                 avisos.GetValueOrDefault(repo.Id)?.TrySetResult();
             }
 
@@ -2197,13 +2191,27 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Aplica um status já obtido, sem chamar o git de novo.</summary>
     public void ApplyStatus(string id, RepoStatus status)
     {
+        if (GuardarStatus(id, status)) RefreshHeaderBindings();
+    }
+
+    /// <summary>
+    /// Guarda o status (mesmo sem nó: o repositório pode estar num grupo recolhido), a não ser
+    /// que já se conheça um lido depois dele. A leitura que começou antes do arquivo novo e voltou
+    /// por último gravava o disco de antes por cima do de agora: era o teste da varredura
+    /// falhando na esteira, e na tela o cartão ficava limpo até a varredura seguinte.
+    /// </summary>
+    private bool GuardarStatus(string id, RepoStatus status)
+    {
+        if (status.Leitura > 0 && _statusConhecido.TryGetValue(id, out var atual) && atual.Leitura > status.Leitura)
+            return false;
+
         _statusConhecido[id] = status;
         if (_nodes.TryGetValue(id, out var node))
         {
             node.Status = status;
             node.Refreshed();
         }
-        RefreshHeaderBindings();
+        return true;
     }
 
     private void RefreshHeaderBindings()

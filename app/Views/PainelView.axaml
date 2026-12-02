@@ -8,13 +8,22 @@
 
   <Grid RowDefinitions="Auto,*" Margin="16,14,16,10">
 
-    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,12">
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,0,0,12">
       <StackPanel Grid.Column="0">
         <TextBlock Text="{Binding Titulo}" FontSize="16" FontWeight="SemiBold" />
         <TextBlock Text="{Binding Subtitulo}" Classes="faint" FontSize="11.5" />
       </StackPanel>
+      <!-- o Obter da barra da árvore, só nos repositórios deste painel -->
+      <Button Grid.Column="2" Classes="tiny azul" BorderThickness="1" BorderBrush="{DynamicResource Border}" VerticalAlignment="Center" Margin="8,0,0,0"
+              IsVisible="{Binding PodeLote}" Command="{Binding ObterCommand}"
+              ToolTip.Tip="Obter (fetch) em todos os repositórios deste painel">
+        <StackPanel Classes="comIcone">
+          <TextBlock Classes="glifo" Text="{x:Static controls:Glifos.Obter}" />
+          <TextBlock Text="Obter" />
+        </StackPanel>
+      </Button>
       <!-- a mesma operação em todos os repositórios deste painel -->
-      <Button Grid.Column="2" Classes="tiny roxo" BorderThickness="1" BorderBrush="{DynamicResource Border}" VerticalAlignment="Center" Margin="8,0,0,0"
+      <Button Grid.Column="3" Classes="tiny roxo" BorderThickness="1" BorderBrush="{DynamicResource Border}" VerticalAlignment="Center" Margin="8,0,0,0"
               IsVisible="{Binding PodeLote}" Command="{Binding EmLoteCommand}"
               ToolTip.Tip="Obter, puxar, enviar ou trocar de branch em todos os repositórios deste painel">
         <StackPanel Classes="comIcone">

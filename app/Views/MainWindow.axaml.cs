@@ -290,12 +290,16 @@ public partial class MainWindow : Window, IDialogService
         sub.Click += async (_, _) => await _vm.NovoGrupoAsync(id);
         var editar = ItemDeMenu.Novo("Editar grupo… (nome, cor e onde fica)", Glifos.Editar, "azul");
         editar.Click += async (_, _) => await _vm.EditGroupAsync(id);
+        var obter = ItemDeMenu.Novo($"Obter em {nome} (fetch)", Glifos.Obter, "azul");
+        obter.IsEnabled = !_vm.Scanning;
+        obter.Click += async (_, _) => await _vm.ObterEmAsync(_vm.ReposDoGrupo(id));
         var lote = ItemDeMenu.Novo("Em lote… (obter, puxar, enviar, trocar de branch)", Glifos.Lote, "roxo");
         lote.Click += async (_, _) => await _vm.AbrirLoteAsync(nome, _vm.ReposDoGrupo(id));
 
         menu.Items.Add(sub);
         menu.Items.Add(editar);
         menu.Items.Add(new Separator());
+        menu.Items.Add(obter);
         menu.Items.Add(lote);
         menu.ShowAt(onde, showAtPointer: true);
         e.Handled = true;

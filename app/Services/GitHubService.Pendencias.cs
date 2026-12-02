@@ -43,6 +43,10 @@ public static partial class GitHubService
             DateTime.UtcNow - guardado.Quando < ValidadePendencias)
             return guardado.Listas;
 
+        // sem token a busca sai anônima, e o GitHub responde 422 ao @me: não há "você" a procurar
+        if (string.IsNullOrEmpty(await TokenAsync(usuario)))
+            throw new InvalidOperationException(SemToken(usuario));
+
         var revisar = BuscarAsync("is:open is:pr archived:false review-requested:@me", usuario);
         var atribuidas = BuscarAsync("is:open archived:false assignee:@me", usuario);
         var meus = BuscarAsync("is:open is:pr archived:false author:@me", usuario);

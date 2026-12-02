@@ -92,6 +92,14 @@ usa o app, não como assunto de commit. É o que aparece em Configurações → 
 - **Um `git status` por recarga.** `StatusAndChangesAsync` devolve status e lista juntos;
   chamar `StatusAsync` e `ChangesAsync` em sequência dobra o custo. O contador de stash sai
   do reflog em disco (`.git/logs/refs/stash`), não de `git stash list`.
+- **Status mais novo vence** (1.0.0.71). Varredura, recarga da aba e Obter leem em paralelo, e a
+  leitura que começou antes podia voltar por último e gravar o disco de antes (era o
+  `Varredura_atualiza_o_painel...` falhando às vezes na esteira). `RepoStatus.Leitura` é a ordem,
+  tirada antes de o git rodar, e `GuardarStatus` (no `MainViewModel`) recusa a mais velha. Status
+  montado à mão tem 0 e sempre entra. Todo status novo passa por `ApplyStatus`/`GuardarStatus`.
+- **Token que falhou vale um minuto** (`GitHubService.TokenAindaVale`; o ↻ do painel tenta na hora).
+  Guardada até fechar o app, a falha fazia a busca com `@me` sair anônima e voltar 422.
+  `SemToken` explica a falta, inclusive a sessão do Windows sem o cofre de credenciais.
 - **Os selos do Enviar e do Puxar contam arquivos, não commits** (1.0.0.64 e 1.0.0.65: com os
   commits, um commit de três arquivos mostrava "1" e parecia contagem errada). Cada contagem
   (`GitService.EnvioPendenteAsync` e `RecebimentoPendenteAsync`) é um git a mais, com o custo de

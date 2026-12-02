@@ -164,6 +164,15 @@ public static class MensagensGit
         return linha; // frase que não conhecemos: melhor a original do que nenhuma
     }
 
+    /// <summary>
+    /// O Git Credential Manager recusa até a leitura ("Unable to persist credentials with the
+    /// 'wincredman' credential store") quando a sessão do Windows abriu sem o cofre de
+    /// credenciais: foi o que aconteceu no login automático depois de uma atualização (02/12/2026).
+    /// </summary>
+    public const string CofreIndisponivel =
+        "O Windows não está entregando as credenciais nesta sessão. Saia da conta do Windows e entre de novo: " +
+        "costuma acontecer quando ele entra sozinho depois de uma atualização.";
+
     /// <summary>A mensagem veio crua do git (em inglês), e não de um texto que o app escreveu.</summary>
     public static bool PareceDoGit(string mensagem) =>
         new[] { "fatal:", "error:", "hint:", "rejected", "CONFLICT" }
@@ -181,6 +190,10 @@ public static class MensagensGit
 
         // mensagens que o próprio app já escreve em português passam como estão
         if (!PareceDoGit(mensagem)) return new Aviso(titulo, mensagem.Trim());
+
+        // antes do "could not read Username", que o git escreve logo depois deste
+        if (Tem("Unable to persist credentials"))
+            return new Aviso(titulo, CofreIndisponivel);
 
         if (Tem("non-fast-forward") || Tem("fetch first") || Tem("Updates were rejected"))
             return new Aviso(titulo, "O remoto tem commits que você ainda não tem. Use Puxar e envie de novo.");

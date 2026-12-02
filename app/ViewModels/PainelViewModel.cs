@@ -438,6 +438,10 @@ public sealed partial class PainelViewModel : ObservableObject
     /// <summary>Com um repositório só não há lote: valem os botões dele.</summary>
     public bool PodeLote => _main is not null && Cartoes.Count > 1;
 
+    /// <summary>O Obter de todos, só nos repositórios deste painel (o do grupo, quando é de um).</summary>
+    [RelayCommand]
+    private Task Obter() => _main?.ObterEmAsync(Cartoes.Select(c => c.Repo).ToList()) ?? Task.CompletedTask;
+
     /// <summary>A mesma operação em todos os repositórios deste painel.</summary>
     [RelayCommand]
     private Task EmLote() => _main is null

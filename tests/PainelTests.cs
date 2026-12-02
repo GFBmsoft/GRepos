@@ -75,6 +75,50 @@ public class PainelTests
     }
 
     /// <summary>
+    /// A causa do teste acima falhar às vezes na esteira: uma leitura de status que começou antes
+    /// do arquivo novo (as que o AddRepository dispara sem esperar) voltava depois da varredura e
+    /// gravava o disco de antes por cima. Aqui a leitura atrasada chega de propósito por último.
+    /// </summary>
+    [Fact]
+    public async Task Status_lido_antes_nao_grava_por_cima_do_mais_novo()
+    {
+        var home = Path.Combine(Path.GetTempPath(), "grepos-painel-" + Path.GetRandomFileName());
+        var repo = Path.Combine(home, "repo");
+        Directory.CreateDirectory(repo);
+        var antes = Environment.GetEnvironmentVariable("GREPOS_HOME");
+        Environment.SetEnvironmentVariable("GREPOS_HOME", home);
+
+        try
+        {
+            await GitService.RunAsync(repo, new[] { "init", "-q", "-b", "main" });
+            var main = new MainViewModel(new FakeDialogs());
+            main.AddRepository(repo, "Repo", null);
+            var no = main.Tree.OfType<RepoNode>().Single();
+
+            var atrasado = await GitService.StatusAsync(repo);
+            File.WriteAllText(Path.Combine(repo, "novo.txt"), "x");
+            await main.RefreshAllAsync();
+            Assert.True(no.Status?.IsDirty);
+
+            main.ApplyStatus(no.Id, atrasado);
+
+            Assert.True(no.Status?.IsDirty);
+            main.MostrarPainel(null);
+            Assert.True(main.Painel!.Cartoes.Single().MostraSujo);
+
+            // o mais novo continua entrando
+            File.Delete(Path.Combine(repo, "novo.txt"));
+            main.ApplyStatus(no.Id, await GitService.StatusAsync(repo));
+            Assert.False(no.Status?.IsDirty);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("GREPOS_HOME", antes);
+            try { Directory.Delete(home, true); } catch (Exception) { /* temporária */ }
+        }
+    }
+
+    /// <summary>
     /// Clicar num grupo abre o painel e **recolhe** o grupo, então os nós daquele grupo
     /// saem da árvore. O "Abrir" do cartão procurava um nó que não existia mais e não
     /// fazia nada — precisa reabrir o grupo antes de selecionar.

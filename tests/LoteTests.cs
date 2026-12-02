@@ -300,6 +300,41 @@ public class LoteTests
         }
     }
 
+    /// <summary>O Obter do grupo (menu do grupo e painel dele) só vai à rede nos repositórios do grupo.</summary>
+    [Fact]
+    public async Task Obter_no_grupo_so_traz_o_remoto_dos_repositorios_do_grupo()
+    {
+        var (raiz, colega, meu) = await Cenario("a");
+        var fora = Path.Combine(raiz, "fora");
+        await Git(raiz, "clone", "-q", Path.Combine(raiz, "remoto.git"), fora);
+        var home = Path.Combine(raiz, "home");
+        var antes = Environment.GetEnvironmentVariable("GREPOS_HOME");
+        Environment.SetEnvironmentVariable("GREPOS_HOME", home);
+        try
+        {
+            var main = new MainViewModel(new FakeDialogs());
+            var grupo = main.CreateGroup("Módulos");
+            main.AddRepository(meu, "Meu", grupo);
+            main.AddRepository(fora, "Fora", null);
+            await main.RefreshAllAsync();
+
+            await Commit(colega, "novo.txt", "do colega");
+            await Git(colega, "push", "-q");
+
+            await main.ObterEmAsync(main.ReposDoGrupo(grupo));
+
+            Assert.Equal(1, main.Tree.OfType<RepoNode>().Single(n => n.Repo.Name == "Meu").Status!.Behind);
+            Assert.Equal(0, main.Tree.OfType<RepoNode>().Single(n => n.Repo.Name == "Fora").Status!.Behind);
+            Assert.Equal("Obter concluído", main.StatusTitulo);
+            Assert.Equal("1 repositório obtido; commits para puxar em Meu.", main.StatusMessage);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("GREPOS_HOME", antes);
+            Limpar(Path.GetDirectoryName(raiz)!);
+        }
+    }
+
     [Fact]
     public async Task Desmarcado_fica_de_fora_e_obter_nao_pede_confirmacao()
     {

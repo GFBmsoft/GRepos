@@ -186,6 +186,12 @@ public sealed class RepoStatus
     public string? Error { get; set; }
 
     /// <summary>
+    /// Ordem da leitura (maior é mais nova). Varredura, recarga da aba e Obter leem em
+    /// paralelo, e a que começou antes pode voltar por último; zero é status montado à mão.
+    /// </summary>
+    public long Leitura { get; set; }
+
+    /// <summary>
     /// A branch aponta para um par que não existe no remoto: apagado lá (o pull request
     /// mesclado com "apagar a branch", podado pelo Obter) ou remoto ainda vazio. O git traz o
     /// "branch.upstream" sem o "branch.ab", e sem esta marca a branch parecia em dia, com 0

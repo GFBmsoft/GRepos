@@ -251,13 +251,16 @@ public static class GitService
 
     public static async Task<RepoStatus> StatusAsync(string repo) => (await StatusAndChangesAsync(repo)).Status;
 
+    /// <summary>Contador do <see cref="RepoStatus.Leitura"/>, tirado antes de o git rodar.</summary>
+    private static long _leituras;
+
     /// <summary>
     /// Status e lista de arquivos de uma única chamada ao git: as duas informações saem
     /// do mesmo "git status", e rodá-lo duas vezes dobrava o custo de abrir um repositório.
     /// </summary>
     public static async Task<(RepoStatus Status, List<FileChange> Files)> StatusAndChangesAsync(string repo)
     {
-        var s = new RepoStatus();
+        var s = new RepoStatus { Leitura = Interlocked.Increment(ref _leituras) };
         if (!Directory.Exists(repo))
         {
             s.Error = "pasta não encontrada";

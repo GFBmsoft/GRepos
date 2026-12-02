@@ -1,3 +1,9 @@
+## 1.0.0.71 — 02/12/2026
+- **Obter por grupo**: com o botão direito num grupo da lista, **Obter em …** faz o Obter (fetch) só nos repositórios daquele grupo e dos subgrupos dele. O painel do grupo ganhou o mesmo botão, **Obter**, ao lado de **Em lote…**.
+- **Esperando por você sem o erro 422**: se o Windows não entregava a credencial do GitHub quando o app abria, o cartão mostrava "GitHub respondeu 422" até fechar o app. Agora ele tenta de novo depois de um minuto, ou na hora pelo ↻ do painel, e, sem a credencial, diz o motivo em vez do código.
+- **Credencial do Windows indisponível**: o erro "Unable to persist credentials with the 'wincredman' credential store" agora vem explicado. O Windows abriu a sessão sem as credenciais (costuma acontecer quando ele entra sozinho depois de uma atualização), e o remédio é sair da conta do Windows e entrar de novo.
+- **Status que não volta atrás**: com várias leituras ao mesmo tempo (a varredura, a recarga da aba, o Obter), a que começou antes podia chegar por último e deixar um repositório com o status antigo até a varredura seguinte. Agora vale sempre a leitura mais nova.
+
 ## 1.0.0.70 — 30/11/2026
 - **Obter em todos**: o botão ao lado de "Novo grupo", no alto da lista de repositórios, agora faz o **Obter** (fetch) em todos os repositórios de uma vez. Antes ele só relia as pastas no disco, e o que chegava no remoto só aparecia depois de obter repositório por repositório. Cada repositório se atualiza na lista assim que o dele termina, e no fim o aviso diz quantos vieram, onde há commits para puxar e onde deu erro. Ele não puxa nada: os seus arquivos ficam como estão.
 

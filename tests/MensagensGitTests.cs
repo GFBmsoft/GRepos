@@ -52,6 +52,35 @@ public class MensagensGitTests
         Assert.StartsWith("0 repositórios obtidos, nada novo para puxar. Erro em B e C. B: Sem conexão", doisErros.Detalhe);
     }
 
+    /// <summary>
+    /// Sessão do Windows sem o cofre de credenciais (02/12/2026): o aviso mostrava o inglês do
+    /// GCM, e o "could not read Username" que vem junto diria que o token está errado.
+    /// </summary>
+    [Fact]
+    public void Cofre_de_credenciais_indisponivel_diz_para_entrar_de_novo_no_windows()
+    {
+        const string gcm = "fatal: Unable to persist credentials with the 'wincredman' credential store.\n" +
+                           "See https://aka.ms/gcm/credstores for more information.\n" +
+                           "fatal: could not read Username for 'https://github.com': No such file or directory";
+
+        Assert.Equal(new Aviso("Não foi possível obter", MensagensGit.CofreIndisponivel), MensagensGit.Erro("obter", gcm));
+
+        var emTodos = MensagensGit.ObtidoEmTodos(new[] { ("A", ResultadoDoLote.Erro(gcm), (RepoStatus?)null) });
+        Assert.Equal("Obter concluído, 1 com erro", emTodos.Titulo);
+        Assert.Contains("Saia da conta do Windows", emTodos.Detalhe);
+    }
+
+    /// <summary>Sem token, a falta vale um minuto: o Windows que não entregou pode entregar depois.</summary>
+    [Fact]
+    public void Falta_de_token_vale_um_minuto_e_o_token_vale_sempre()
+    {
+        var agora = DateTime.UtcNow;
+        Assert.True(GitHubService.TokenAindaVale(("gho_x", agora.AddHours(-5), ""), agora));
+        Assert.True(GitHubService.TokenAindaVale((null, agora.AddSeconds(-30), "falhou"), agora));
+        Assert.False(GitHubService.TokenAindaVale((null, agora.AddSeconds(-61), "falhou"), agora));
+        Assert.False(GitHubService.TokenAindaVale(("", agora.AddMinutes(-2), ""), agora));
+    }
+
     [Fact]
     public void F5_tem_aviso_proprio_com_os_dois_lados()
     {
