@@ -100,6 +100,10 @@ usa o app, não como assunto de commit. É o que aparece em Configurações → 
 - **Token que falhou vale um minuto** (`GitHubService.TokenAindaVale`; o ↻ do painel tenta na hora).
   Guardada até fechar o app, a falha fazia a busca com `@me` sair anônima e voltar 422.
   `SemToken` explica a falta, inclusive a sessão do Windows sem o cofre de credenciais.
+- **Busca entre repositórios** (o `gh search`, Ctrl+Shift+F): vai presa aos **donos** dos repositórios da
+  lista (`user:` de cada um), não a cada `repo:` — a consulta do GitHub para em 256 caracteres, e 60
+  repositórios não cabem. Texto que já traz `repo:`, `user:` ou `org:` vai como está. A de código só vê a
+  branch padrão e tem cota de 10 por minuto (as outras, 30): busca só no Enter, nunca a cada tecla.
 - **Os selos do Enviar e do Puxar contam arquivos, não commits** (1.0.0.64 e 1.0.0.65: com os
   commits, um commit de três arquivos mostrava "1" e parecia contagem errada). Cada contagem
   (`GitService.EnvioPendenteAsync` e `RecebimentoPendenteAsync`) é um git a mais, com o custo de

@@ -91,6 +91,9 @@ public interface IDialogService
 
     /// <summary>Segredos e variáveis do GitHub Actions do repositório.</summary>
     Task ShowSegredosAsync(SegredosViewModel vm) => Task.CompletedTask;
+
+    /// <summary>Busca entre repositórios; ao fechar, o repositório a abrir está em <c>vm.Escolhido</c>.</summary>
+    Task ShowBuscaAsync(BuscaViewModel vm) => Task.CompletedTask;
 }
 
 public sealed partial class MainViewModel : ObservableObject
@@ -1174,6 +1177,34 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
+    /// <summary>Ctrl+Shift+F: código, commits, issues e PRs nos donos dos repositórios da lista.</summary>
+    [RelayCommand]
+    private async Task AbrirBuscaAsync()
+    {
+        try
+        {
+            var vm = new BuscaViewModel(_ws.Settings.GithubUser, ReposNoGitHubAsync());
+            await _dialogs.ShowBuscaAsync(vm);
+            if (vm.Escolhido.Length > 0) SelecionarRepositorio(vm.Escolhido);
+        }
+        catch (Exception e)
+        {
+            Notify(e.Message, true);
+        }
+    }
+
+    /// <summary>"dono/repo" → id, dos repositórios da lista com o origin no GitHub.</summary>
+    internal async Task<IReadOnlyDictionary<string, string>> ReposNoGitHubAsync()
+    {
+        var repos = _ws.Repos.ToList();
+        var remotos = await Task.WhenAll(repos.Select(r => NaFilaDoGitAsync(() => GitService.RemoteUrlAsync(r.Path))));
+
+        var mapa = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < repos.Count; i++)
+            if (GitHubService.Slug(remotos[i]) is { } slug) mapa.TryAdd(slug, repos[i].Id);
+        return mapa;
+    }
+
     /// <summary>Repositórios e ações, na ordem em que aparecem sem nada digitado.</summary>
     public List<ItemDaPaleta> ItensDaPaleta()
     {
@@ -1294,6 +1325,7 @@ public sealed partial class MainViewModel : ObservableObject
         });
 
         Acao("Obter em todos os repositórios", "fetch no remoto de cada um", ObterTodosCommand);
+        Acao("Buscar no GitHub…", "código, commits, issues e PRs dos repositórios da lista (Ctrl+Shift+F)", AbrirBuscaCommand);
         Acao("Adicionar repositório…", "pasta local ou clone do GitHub", AddRepoCommand);
         Acao("Novo grupo…", "", AddGroupCommand);
         Acao("Configurações…", "", OpenSettingsCommand);

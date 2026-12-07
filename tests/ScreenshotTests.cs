@@ -359,6 +359,17 @@ public class ScreenshotTests
     }
 
     [AvaloniaFact]
+    public void Busca_com_um_resultado_de_cada_tipo()
+    {
+        foreach (var (w, h, nome) in new[] { (900, 640, "busca"), (620, 420, "busca-minima") })
+        {
+            var janela = new BuscaWindow { DataContext = UiSmokeTests.BuscaPopulada() };
+            ShotJanela(janela, nome, w, h);
+            janela.Close();
+        }
+    }
+
+    [AvaloniaFact]
     public void Pull_request_nas_abas_de_conversa_e_arquivos()
     {
         var conversa = new PullRequestsWindow { DataContext = UiSmokeTests.PullRequestsComAbas() };

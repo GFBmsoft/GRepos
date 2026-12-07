@@ -78,6 +78,9 @@ public static class Glifos
     // as seções das Configurações, como as do GNotas e do GTerm: o Sobre (Info)
     public const string Sobre = "";
 
+    // a busca entre repositórios (Search)
+    public const string Buscar = "";
+
     // instalar a versão nova, no botão do Sobre que achou uma (o mesmo glifo do GTerm)
     public const string Instalar = "";
 }

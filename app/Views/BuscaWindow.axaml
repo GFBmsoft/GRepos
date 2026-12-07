@@ -1,0 +1,120 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:GRepos.Controls"
+        xmlns:vm="using:GRepos.ViewModels"
+        xmlns:svc="using:GRepos.Services"
+        xmlns:local="using:GRepos"
+        x:Class="GRepos.Views.BuscaWindow"
+        x:DataType="vm:BuscaViewModel"
+        Title="Buscar no GitHub" Width="900" Height="640" MinWidth="620" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource Bg}">
+
+  <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" Margin="14">
+
+    <StackPanel Grid.Row="0" Margin="0,0,0,10">
+      <TextBlock Text="Buscar no GitHub" FontSize="14.5" FontWeight="SemiBold" />
+      <TextBlock Text="{Binding Subtitulo}" Classes="faint" FontSize="11" TextWrapping="Wrap" />
+    </StackPanel>
+
+    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+      <TextBox x:Name="Caixa" Text="{Binding Texto}" FontSize="13"
+               Watermark="O que procurar. Enter busca." />
+      <Button Grid.Column="1" Classes="azul" MinWidth="96" Margin="8,0,0,0"
+              IsEnabled="{Binding !Buscando}" Command="{Binding BuscarCommand}">
+        <StackPanel Classes="comIcone">
+          <TextBlock Classes="glifo" Text="{x:Static controls:Glifos.Buscar}" />
+          <TextBlock Text="Buscar" />
+        </StackPanel>
+      </Button>
+    </Grid>
+
+    <!-- o que procurar, como os subcomandos do gh search; trocar refaz a busca -->
+    <Grid Grid.Row="2" ColumnDefinitions="Auto,*" Margin="0,0,0,10">
+      <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4">
+        <Button Classes="tiny" BorderThickness="1" BorderBrush="{DynamicResource Border}" Content="Código"
+                Classes.destacado="{Binding EmCodigo}"
+                Command="{Binding MostrarCommand}" CommandParameter="{x:Static svc:TipoDeBusca.Codigo}" />
+        <Button Classes="tiny" BorderThickness="1" BorderBrush="{DynamicResource Border}" Content="Commits"
+                Classes.destacado="{Binding EmCommits}"
+                Command="{Binding MostrarCommand}" CommandParameter="{x:Static svc:TipoDeBusca.Commits}" />
+        <Button Classes="tiny" BorderThickness="1" BorderBrush="{DynamicResource Border}" Content="Issues"
+                Classes.destacado="{Binding EmIssues}"
+                Command="{Binding MostrarCommand}" CommandParameter="{x:Static svc:TipoDeBusca.Issues}" />
+        <Button Classes="tiny" BorderThickness="1" BorderBrush="{DynamicResource Border}" Content="Pull requests"
+                Classes.destacado="{Binding EmPrs}"
+                Command="{Binding MostrarCommand}" CommandParameter="{x:Static svc:TipoDeBusca.PullRequests}" />
+      </StackPanel>
+      <Button Grid.Column="1" Classes="tiny azul" HorizontalAlignment="Right" Margin="8,0,0,0"
+              IsVisible="{Binding TemMais}" Command="{Binding VerTudoNoGitHubCommand}"
+              ToolTip.Tip="A mesma busca na página do GitHub, com todos os resultados">
+        <StackPanel Classes="comIcone">
+          <TextBlock Classes="glifo" Text="{x:Static controls:Glifos.Remoto}" />
+          <TextBlock Text="Ver todos no GitHub" />
+        </StackPanel>
+      </Button>
+    </Grid>
+
+    <Border Grid.Row="3" Padding="12,9" CornerRadius="7" Margin="0,0,0,10"
+            Background="{DynamicResource BgRaised}" BorderThickness="1"
+            BorderBrush="{DynamicResource Red}" IsVisible="{Binding TemErro}">
+      <TextBlock Text="{Binding Erro}" TextWrapping="Wrap" TextTrimming="None" />
+    </Border>
+
+    <Border Grid.Row="4" Classes="card" Padding="0" ClipToBounds="True">
+      <Grid>
+        <TextBlock Text="Buscando…" Classes="faint" Margin="12,10" IsVisible="{Binding Buscando}" />
+        <TextBlock Text="{Binding TextoVazio}" Classes="faint" Margin="12,10" TextWrapping="Wrap"
+                   IsVisible="{Binding Vazio}" />
+
+        <ListBox x:Name="Lista" ItemsSource="{Binding Resultados}" SelectedItem="{Binding Selecionado}"
+                 Background="Transparent" Padding="0,0,4,0">
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="vm:ResultadoDaBuscaViewModel">
+              <Grid ColumnDefinitions="16,*" Margin="6,5" Background="Transparent" ToolTip.Tip="{Binding Tooltip}">
+                <Ellipse Grid.Column="0" Width="8" Height="8" VerticalAlignment="Top" Margin="0,5,0,0"
+                         HorizontalAlignment="Left"
+                         Fill="{Binding Cor, Converter={x:Static local:Converters.ResourceBrush}}" />
+                <StackPanel Grid.Column="1" Margin="4,0,6,0" Spacing="2">
+                  <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" FontSize="12"
+                             TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding Trecho}" Classes="mono" FontSize="11"
+                             TextTrimming="CharacterEllipsis" IsVisible="{Binding TemTrecho}" />
+                  <TextBlock Text="{Binding Rodape}" Classes="faint" FontSize="10.5"
+                             TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="5" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,10,0,0">
+      <TextBlock Grid.Column="0" Text="{Binding Resumo}" Classes="faint" FontSize="11" VerticalAlignment="Center"
+                 TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Resumo}" />
+
+      <Button Classes="verde" Grid.Column="1" MinWidth="128" Margin="8,0,8,0"
+              IsEnabled="{Binding SelecionadoNaLista}" Command="{Binding IrParaRepositorioCommand}"
+              ToolTip.Tip="Abrir aqui o repositório do resultado escolhido (só os que estão na lista)">
+        <StackPanel Classes="comIcone">
+          <TextBlock Classes="glifo" Text="{x:Static controls:Glifos.PastaAberta}" />
+          <TextBlock Text="Ir para o repositório" />
+        </StackPanel>
+      </Button>
+      <Button Classes="azul" Grid.Column="2" MinWidth="128" Margin="0,0,8,0"
+              IsEnabled="{Binding TemSelecao}" Command="{Binding AbrirNoGitHubCommand}">
+        <StackPanel Classes="comIcone">
+          <TextBlock Classes="glifo" Text="{x:Static controls:Glifos.Remoto}" />
+          <TextBlock Text="Abrir no GitHub" />
+        </StackPanel>
+      </Button>
+      <Button Classes="cinza" Grid.Column="3" MinWidth="88" Click="Fechar">
+        <StackPanel Classes="comIcone">
+          <TextBlock Classes="glifo" Text="{x:Static controls:Glifos.Fechar}" />
+          <TextBlock Text="Fechar" />
+        </StackPanel>
+      </Button>
+    </Grid>
+  </Grid>
+</Window>

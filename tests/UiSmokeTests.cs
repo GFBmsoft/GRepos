@@ -1765,6 +1765,52 @@ public class UiSmokeTests
         Assert.Equal("Pull requests…", vm.Escolhido!.Titulo);
     }
 
+    /// <summary>Um resultado de cada tipo; a resposta é pronta, então a busca termina na hora.</summary>
+    internal static BuscaViewModel BuscaPopulada()
+    {
+        var lista = new System.Collections.Generic.Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase)
+        {
+            ["bmsoft/Financeiro"] = "fin",
+        };
+        var agora = System.DateTime.UtcNow;
+        var vm = new BuscaViewModel("GFBmsoft", Task.FromResult<System.Collections.Generic.IReadOnlyDictionary<string, string>>(lista))
+        {
+            Consultar = (_, _) => Task.FromResult(new GRepos.Services.PaginaDaBusca(120, new[]
+            {
+                new GRepos.Services.ResultadoDaBusca { Repo = "bmsoft/Financeiro", Titulo = "Units/Boleto.pas", Trecho = "Juros := Valor * Taxa;", Url = "u1" },
+                new GRepos.Services.ResultadoDaBusca { Repo = "bmsoft/Financeiro", Titulo = "Boleto online", Referencia = "97703ab", Autor = "GFBmsoft", Quando = agora.AddDays(-2) },
+                new GRepos.Services.ResultadoDaBusca { Repo = "outra/Notas", Titulo = "Remessa com juros errados", Referencia = "#12", Estado = "aberta", Autor = "colega", Quando = agora.AddHours(-5) },
+                new GRepos.Services.ResultadoDaBusca { Repo = "outra/Notas", Titulo = "Corrige juros", Referencia = "#13", Estado = "mesclado", Autor = "colega" },
+            })),
+        };
+        _ = vm.CarregarAsync();
+        vm.Texto = "juros";
+        vm.BuscarCommand.Execute(null);
+        return vm;
+    }
+
+    [AvaloniaFact]
+    public void BuscaWindow_monta_com_resultados_e_o_enter_da_caixa_busca()
+    {
+        var vm = BuscaPopulada();
+        var chamadas = 0;
+        var consultar = vm.Consultar;
+        vm.Consultar = (q, t) => { chamadas++; return consultar(q, t); };
+
+        var window = new BuscaWindow(vm);
+        window.Show();
+        window.Measure(new Size(900, 640));
+        window.Arrange(new Rect(0, 0, 900, 640));
+
+        Assert.Equal(4, vm.Resultados.Count);
+        Assert.True(vm.TemMais);
+        Assert.True(vm.SelecionadoNaLista);
+
+        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        Assert.Equal(1, chamadas);
+        window.Close();
+    }
+
     internal static ConflitoViewModel ConflitoPopulado()
     {
         var vm = new ConflitoViewModel("", "Units/Boleto.pas");

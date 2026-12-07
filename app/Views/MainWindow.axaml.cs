@@ -117,6 +117,14 @@ public partial class MainWindow : Window, IDialogService
             return;
         }
 
+        // Ctrl+Shift+F: a busca no GitHub, como o "procurar nos arquivos" dos editores
+        if (e.Key == Key.F && e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift))
+        {
+            if (DataContext is MainViewModel vm) vm.AbrirBuscaCommand.Execute(null);
+            e.Handled = true;
+            return;
+        }
+
         if (e.Key == Key.F && e.KeyModifiers.HasFlag(KeyModifiers.Control))
         {
             caixa.Focus();
@@ -407,6 +415,8 @@ public partial class MainWindow : Window, IDialogService
     public Task ShowPublicarRepoAsync(PublicarRepoViewModel vm) => new PublicarRepoWindow(vm).ShowDialog(this);
 
     public Task ShowSegredosAsync(SegredosViewModel vm) => new SegredosWindow(vm).ShowDialog(this);
+
+    public Task ShowBuscaAsync(BuscaViewModel vm) => new BuscaWindow(vm).ShowDialog(this);
 
     public Task ShowStashAsync(MainViewModel main, Repo repo) =>
         new StashWindow(main, repo).ShowDialog(this);

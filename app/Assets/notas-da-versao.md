@@ -1,3 +1,8 @@
+## 1.0.0.74 — 07/12/2026
+- **Buscar no GitHub** (Ctrl+Shift+F, ou na paleta): procura **código**, **commits**, **issues** e **pull requests** em todos os repositórios de uma vez, como o "gh search". A busca fica nas contas e organizações dos repositórios da sua lista; escrevendo `repo:`, `user:` ou `org:` no texto, vale o que você escreveu. Os outros filtros do GitHub, como `path:`, `language:` e `author:`, também funcionam.
+- Cada resultado mostra o que importa: no código, a linha em que a busca achou o texto; no commit, a mensagem, o autor e quando; na issue e no PR, o número, o estado e o autor. Dois cliques abrem no GitHub, e **Ir para o repositório** abre aqui mesmo o repositório do resultado, quando ele está na lista.
+- A busca de código é a do GitHub: vê só a branch padrão de cada repositório e aceita até 10 buscas por minuto. Passando de 50 resultados, **Ver todos no GitHub** abre a mesma busca no site.
+
 ## 1.0.0.73 — 07/12/2026
 - **Ctrl+P mostra tudo**: aberta sem nada digitado, a paleta agora lista todos os repositórios, painéis e ações. Antes ela parava nos 50 primeiros itens e, com muitos repositórios, os grupos (**Obter em …**, **Em lote: …**, os painéis) e ações como **Configurações** e **Novidades** só apareciam digitando parte do nome.
 

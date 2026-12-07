@@ -257,6 +257,7 @@ public class EncavaladosTests
         yield return ("Pastas de trabalho", () => new WorktreesWindow { DataContext = UiSmokeTests.WorktreesPopulado() });
         yield return ("Conflito", () => new ConflitoWindow { DataContext = UiSmokeTests.ConflitoPopulado() });
         yield return ("Paleta", () => new PaletaWindow { DataContext = UiSmokeTests.PaletaPopulada() });
+        yield return ("Busca", () => new BuscaWindow { DataContext = UiSmokeTests.BuscaPopulada() });
         yield return ("Novidades", () => new NovidadesWindow { DataContext = Novidades() });
         yield return ("Publicar no GitHub", () =>
         {

@@ -52,7 +52,7 @@
 
         <TextBox Grid.Row="1" x:Name="CaixaFiltro" Margin="10,0,10,8"
                  Watermark="Filtrar repositórios...   Ctrl+F"
-                 ToolTip.Tip="Ctrl+F leva o foco para cá; Esc limpa e volta para a lista"
+                 ToolTip.Tip="Ctrl+F leva o foco para cá; Esc limpa e volta para a lista. Ctrl+Shift+F busca no GitHub"
                  Text="{Binding Filter}" />
 
         <ListBox Grid.Row="2" x:Name="TreeList" ItemsSource="{Binding Tree}"

@@ -63,7 +63,7 @@ public static class MensagensGit
     }
 
     /// <summary>"A, B e C"; passando de cinco, "A, B, C, D, E e mais N": o aviso tem uma linha.</summary>
-    private static string Nomes(IReadOnlyList<string> nomes) => nomes.Count switch
+    internal static string Nomes(IReadOnlyList<string> nomes) => nomes.Count switch
     {
         1 => nomes[0],
         <= 5 => string.Join(", ", nomes.Take(nomes.Count - 1)) + " e " + nomes[^1],
