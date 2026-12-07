@@ -32,6 +32,17 @@ public class PaletaTests
     }
 
     [Fact]
+    public void Sem_consulta_nao_corta_no_limite_e_com_consulta_corta()
+    {
+        // 61 repositórios na frente: as ações do fim sumiam da lista sem nada digitado
+        var itens = Enumerable.Range(1, 61).Select(n => Item($"Repo {n}"))
+            .Append(Item("Obter em Módulos", "ação")).ToArray();
+
+        Assert.Equal("Obter em Módulos", Paleta.Filtrar(itens, "").Last().Titulo);
+        Assert.Equal(50, Paleta.Filtrar(itens, "repo").Count);
+    }
+
+    [Fact]
     public void Letras_em_ordem_bastam_e_nao_precisam_estar_juntas()
     {
         Assert.Equal(new[] { "Financeiro MySQL" }, Buscar("fmy"));

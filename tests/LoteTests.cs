@@ -364,7 +364,8 @@ public class LoteTests
             Assert.Equal("fetch no remoto de 2 repositórios", item.Detalhe);
             await item.Executar();
 
-            Assert.All(main.Tree.OfType<RepoNode>(), n => Assert.Equal(1, n.Status!.Behind));
+            Assert.Equal(1, main.Tree.OfType<RepoNode>().Single(n => n.Repo.Name == "Meu").Status!.Behind);
+            Assert.Equal(1, main.Tree.OfType<RepoNode>().Single(n => n.Repo.Name == "Outro").Status!.Behind);
             Assert.Equal("Obter concluído", main.StatusTitulo);
         }
         finally

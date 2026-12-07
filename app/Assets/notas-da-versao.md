@@ -1,6 +1,9 @@
+## 1.0.0.73 — 07/12/2026
+- **Ctrl+P mostra tudo**: aberta sem nada digitado, a paleta agora lista todos os repositórios, painéis e ações. Antes ela parava nos 50 primeiros itens e, com muitos repositórios, os grupos (**Obter em …**, **Em lote: …**, os painéis) e ações como **Configurações** e **Novidades** só apareciam digitando parte do nome.
+
 ## 1.0.0.72 — 02/12/2026
 - **Obter por grupo na paleta**: no Ctrl+P, **Obter em …** faz o Obter (fetch) nos repositórios de um grupo sem abrir a janela do lote. Aparece para os grupos com mais de um repositório.
-- O botão **Obter** do painel do grupo fica cinza enquanto outro Obter está rodando, como o da barra da lista. Antes ele parecia ativo, mas o clique não fazia nada.
+- O botão **Obter** do painel do grupo fica cinza enquanto outro Obter está rodando, ou a leitura dos repositórios (ao abrir o app e no ↻ do painel), como o da barra da lista. Antes ele parecia ativo, mas o clique não fazia nada.
 
 ## 1.0.0.71 — 02/12/2026
 - **Obter por grupo**: com o botão direito num grupo da lista, **Obter em …** faz o Obter (fetch) só nos repositórios daquele grupo e dos subgrupos dele. O painel do grupo ganhou o mesmo botão, **Obter**, ao lado de **Em lote…**.

@@ -74,12 +74,13 @@ public static class Paleta
     private static bool Separador(char c) => c is ' ' or '/' or '-' or '_' or '.' or '\\';
 
     /// <summary>
-    /// Os itens que casam, do melhor para o pior. Sem consulta, todos na ordem em que
-    /// vieram. A consulta olha o título; o detalhe e o tipo valem menos.
+    /// Os itens que casam, do melhor para o pior, até o limite. Sem consulta, todos na ordem
+    /// em que vieram: com 60 repositórios, o corte escondia os grupos e as ações do fim.
+    /// A consulta olha o título; o detalhe e o tipo valem menos.
     /// </summary>
     public static List<ItemDaPaleta> Filtrar(IEnumerable<ItemDaPaleta> itens, string consulta, int limite = 50)
     {
-        if (string.IsNullOrWhiteSpace(consulta)) return itens.Take(limite).ToList();
+        if (string.IsNullOrWhiteSpace(consulta)) return itens.ToList();
 
         return itens
             .Select((item, ordem) =>
