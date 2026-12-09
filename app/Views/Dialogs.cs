@@ -1658,13 +1658,27 @@ public sealed class SettingsWindow : DialogWindow
                 Spacing = 10,
                 Children =
                 {
-                    new SelectableTextBlock { Text = main.Versao, FontSize = 14, FontWeight = FontWeight.SemiBold },
+                    // a data do executável ao lado: é por ela que se confere qual build está aberto
+                    new StackPanel
+                    {
+                        Orientation = Orientation.Horizontal,
+                        Spacing = 10,
+                        Children =
+                        {
+                            new SelectableTextBlock { Text = main.Versao, FontSize = 14, FontWeight = FontWeight.SemiBold },
+                            new TextBlock
+                            {
+                                Text = MainViewModel.DataDoBuild, FontSize = 11.5, Classes = { "faint" },
+                                VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 1),
+                            },
+                        },
+                    },
                     linhaDaVersao,
                 },
             },
             Campo("Aviso de versão nova", avisarAtualizacao,
                 "Com ele, o GRepos procura uma vez por dia e, havendo versão nova, o convite aparece na barra de status. " +
-                "O botão acima e o ícone da barra procuram na hora, ligado ou não."),
+                "O botão acima procura na hora, ligado ou não."),
             Campo("Onde ficam as configurações", new StackPanel { Spacing = 6, Children = { portatil, ondeFica, erroPortatil } }));
 
         Control PaginaDasNotas()

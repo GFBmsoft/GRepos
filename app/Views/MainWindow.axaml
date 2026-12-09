@@ -10,9 +10,11 @@
         Icon="avares://GRepos/Assets/app.ico"
         Background="{DynamicResource Bg}">
 
-  <Grid x:Name="Layout">
+  <!-- o rodapé da sidebar e a barra de status têm a mesma altura (SharedSizeGroup Rodape): a
+       linha de cima dos dois se encontra -->
+  <Grid x:Name="Layout" Grid.IsSharedSizeScope="True">
     <Grid.ColumnDefinitions>
-      <!-- a sidebar não encolhe além do logo + os três ícones da barra;
+      <!-- a sidebar não encolhe além do filtro + os três ícones ao lado dele;
            a largura escolhida no divisor é guardada e volta na próxima abertura.
            O conteúdo não fica mais estreito que a barra de ferramentas compacta (só
            ícones, nome e branch compridos): é a sidebar que cede na janela estreita, e
@@ -25,37 +27,43 @@
     <!-- ===================================================== sidebar -->
     <Border Grid.Column="0" Classes="panel" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,1,0"
             Container.Name="sidebar" Container.Sizing="Width">
-      <Grid RowDefinitions="Auto,Auto,*,Auto">
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="*" />
+          <RowDefinition Height="Auto" SharedSizeGroup="Rodape" />
+        </Grid.RowDefinitions>
 
-        <!-- cada ação com uma cor da paleta: verde acrescenta, roxo agrupa, azul atualiza -->
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" Margin="10,10,10,8">
-          <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center"
-                      ClipToBounds="True">
-            <TextBlock Text="G" FontWeight="Bold" FontSize="15" />
-            <TextBlock Text="Repos" FontWeight="Bold" FontSize="15"
-                       Foreground="{DynamicResource Accent}" />
-          </StackPanel>
-          <Button Grid.Column="1" Classes="redonda verde" Margin="4,0,0,0"
+        <!-- o filtro e as ações numa linha só, como a pesquisa do GTerm; o nome do app fica na
+             barra de título. Tem a altura da barra de ferramentas (38), para o filtro ficar na
+             faixa dela. Cada ação com uma cor da paleta: verde acrescenta, roxo agrupa, azul atualiza -->
+        <Grid Grid.Row="0" x:Name="TopoDaLista" Classes="pesquisa" ColumnDefinitions="*,Auto,Auto,Auto"
+              Margin="10,5">
+          <TextBox Grid.Column="0" x:Name="CaixaFiltro" Classes="pesquisa"
+                   Watermark="Filtrar   Ctrl+F"
+                   ToolTip.Tip="Filtrar repositórios: Ctrl+F leva o foco para cá; Esc limpa e volta para a lista. Ctrl+Shift+F busca no GitHub"
+                   Text="{Binding Filter}">
+            <TextBox.InnerLeftContent>
+              <TextBlock Classes="glifo faint" Text="{x:Static controls:Glifos.Buscar}" FontSize="11"
+                         Margin="9,0,1,0" VerticalAlignment="Center" />
+            </TextBox.InnerLeftContent>
+          </TextBox>
+          <Button Grid.Column="1" Classes="redonda verde"
                   ToolTip.Tip="Adicionar repositório" Command="{Binding AddRepoCommand}">
             <TextBlock Classes="glifo" Text="{x:Static controls:Glifos.Adicionar}" />
           </Button>
-          <Button Grid.Column="2" Classes="redonda roxo" Margin="4,0,0,0"
+          <Button Grid.Column="2" Classes="redonda roxo"
                   ToolTip.Tip="Novo grupo" Command="{Binding AddGroupCommand}">
             <TextBlock Classes="glifo" Text="{x:Static controls:Glifos.NovaPasta}" />
           </Button>
-          <Button Grid.Column="3" Classes="redonda azul" Margin="4,0,0,0"
+          <Button Grid.Column="3" Classes="redonda azul"
                   ToolTip.Tip="Obter em todos os repositórios (fetch)" IsEnabled="{Binding !Scanning}"
                   Command="{Binding ObterTodosCommand}">
             <TextBlock Classes="glifo" Text="{x:Static controls:Glifos.Obter}" />
           </Button>
         </Grid>
 
-        <TextBox Grid.Row="1" x:Name="CaixaFiltro" Margin="10,0,10,8"
-                 Watermark="Filtrar repositórios...   Ctrl+F"
-                 ToolTip.Tip="Ctrl+F leva o foco para cá; Esc limpa e volta para a lista. Ctrl+Shift+F busca no GitHub"
-                 Text="{Binding Filter}" />
-
-        <ListBox Grid.Row="2" x:Name="TreeList" ItemsSource="{Binding Tree}"
+        <ListBox Grid.Row="1" x:Name="TreeList" ItemsSource="{Binding Tree}"
                  SelectionChanged="OnTreeSelectionChanged">
           <ListBox.Styles>
             <!-- o realce do container é retangular e vazava por fora da pílula:
@@ -228,7 +236,7 @@
         </ListBox>
 
         <!-- configurações no rodapé da sidebar, longe das ações do dia a dia -->
-        <Border Grid.Row="3" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Padding="8,6">
+        <Border Grid.Row="2" x:Name="RodapeDaLista" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Padding="8,6">
           <Button Classes="secaoTopo" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                   Padding="2,2,8,2" ToolTip.Tip="Configurações: aparência, contas, terminal, a versão e as notas da versão"
                   Command="{Binding OpenSettingsCommand}">
@@ -250,7 +258,12 @@
     <GridSplitter Grid.Column="1" x:Name="Divisor" Background="Transparent" ResizeDirection="Columns" />
 
     <!-- ======================================================== main -->
-    <Grid Grid.Column="2" RowDefinitions="Auto,*,Auto">
+    <Grid Grid.Column="2">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" SharedSizeGroup="Rodape" />
+      </Grid.RowDefinitions>
 
       <!-- barra de ferramentas: sem espaço, fica só com os ícones (BarraCompacta) -->
       <Border Grid.Row="0" x:Name="Barra" Background="{DynamicResource BgPanel}" Padding="10,4"
@@ -459,12 +472,13 @@
       <views:TerminalPanel Grid.Row="2" x:Name="PainelTerminal" IsVisible="{Binding TerminalVisivel}" />
       </Grid>
 
-      <!-- barra de status -->
-      <Border Grid.Row="2" Background="{DynamicResource BgPanel}" Padding="12,4"
+      <!-- barra de status. A versão e o procurar atualização ficam no Sobre das Configurações,
+           como no GTerm; aqui só o convite, quando há versão nova -->
+      <Border Grid.Row="2" x:Name="BarraDeStatus" Background="{DynamicResource BgPanel}" Padding="12,4"
               BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0">
         <!-- tudo centralizado na vertical: sem isso cada item se alinha pelo próprio
              tamanho e o botão fica um fio acima do texto ao lado -->
-        <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" Height="22">
+        <Grid ColumnDefinitions="*,Auto,Auto" Height="22">
           <TextBlock Grid.Column="0" Text="{Binding StatusLine}" Classes="faint" FontSize="11"
                      VerticalAlignment="Center" />
 
@@ -484,24 +498,6 @@
 
           <TextBlock Grid.Column="2" Text="{Binding RepoCountText}" Classes="faint" FontSize="11"
                      VerticalAlignment="Center" />
-          <!-- a versão é o gatilho natural do changelog: clicar nela abre as novidades -->
-          <Button Grid.Column="3" Classes="tiny" Margin="14,0,0,0" VerticalAlignment="Center" Height="22"
-                  ToolTip.Placement="Top" ToolTip.VerticalOffset="-6"
-                  Command="{Binding AbrirNovidadesCommand}"
-                  ToolTip.Tip="Ver o que mudou em cada versão">
-            <TextBlock Text="{Binding VersaoTexto}" Classes="faint" FontSize="11" />
-          </Button>
-
-          <!-- só o ícone: a versão ao lado já diz do que se trata. Ganha a cor de
-               destaque quando há versão nova, para o aviso não depender só do texto.
-               O mesmo clique do convite: procura, confere e, havendo versão nova, atualiza -->
-          <Button Grid.Column="4" Classes="icon" Content="&#xE895;" Width="28" Height="22"
-                  ToolTip.Placement="Top" ToolTip.VerticalOffset="-6"
-                  FontSize="11" Margin="6,0,0,0" VerticalAlignment="Center"
-                  Foreground="{Binding CorDoIconeAtualizacao, Converter={x:Static local:Converters.ResourceBrush}}"
-                  IsEnabled="{Binding !VerificandoAtualizacao}"
-                  Command="{Binding AtualizacaoCommand}"
-                  ToolTip.Tip="{Binding DicaDoIconeAtualizacao}" />
         </Grid>
       </Border>
 

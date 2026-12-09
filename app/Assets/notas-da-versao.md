@@ -1,3 +1,8 @@
+## 1.0.0.75 — 09/12/2026
+- **Lista de repositórios mais enxuta**: o filtro e os botões de adicionar repositório, criar grupo e obter em todos ficam numa linha só, no alto, na altura da barra de ferramentas. O nome GRepos saiu de cima da lista, porque já aparece na barra de título, e a árvore começa mais acima.
+- **Rodapé alinhado**: a barra de status tem agora a altura do botão Configurações, e as duas linhas ficam na mesma altura.
+- **Versão no Sobre**: a versão, a data do build e o procurar atualização saíram da barra de status e ficam em Configurações → Sobre, como no GTerm. Quando sai versão nova, o convite verde continua aparecendo na barra de status.
+
 ## 1.0.0.74 — 07/12/2026
 - **Buscar no GitHub** (Ctrl+Shift+F, ou na paleta): procura **código**, **commits**, **issues** e **pull requests** em todos os repositórios de uma vez, como o "gh search". A busca fica nas contas e organizações dos repositórios da sua lista; escrevendo `repo:`, `user:` ou `org:` no texto, vale o que você escreveu. Os outros filtros do GitHub, como `path:`, `language:` e `author:`, também funcionam.
 - Cada resultado mostra o que importa: no código, a linha em que a busca achou o texto; no commit, a mensagem, o autor e quando; na issue e no PR, o número, o estado e o autor. Dois cliques abrem no GitHub, e **Ir para o repositório** abre aqui mesmo o repositório do resultado, quando ele está na lista.

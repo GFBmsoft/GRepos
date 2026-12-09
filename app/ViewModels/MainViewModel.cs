@@ -1489,28 +1489,18 @@ public sealed partial class MainViewModel : ObservableObject
     public string RepoCountText => $"{_ws.Repos.Count} repositório(s)";
 
     /// <summary>
-    /// Data do executável em uso. Serve para saber, olhando a tela, se o que está
-    /// rodando é mesmo a versão recém-publicada.
+    /// "build 07/12 15:33", a data do executável em uso, no Sobre das Configurações ao lado da
+    /// versão. Serve para conferir que o build recém-publicado no dist é o que está aberto; num
+    /// .exe baixado da Release ela é a do download, e quem diz a versão é o carimbo do workflow.
     /// </summary>
-    public static string VersaoTexto
+    public static string DataDoBuild
     {
         get
         {
             try
             {
                 var exe = System.Diagnostics.Process.GetCurrentProcess().MainModule?.FileName;
-                if (string.IsNullOrEmpty(exe)) return "";
-
-                var quando = System.IO.File.GetLastWriteTime(exe);
-
-                // A data é a do arquivo — serve para conferir que o build recém-publicado
-                // é o que está aberto. Num .exe baixado da Release ela é a do download,
-                // por isso a versão carimbada pelo workflow vem na frente quando existe.
-                var versao = VersaoEmUso;
-
-                return versao.Length > 0
-                    ? $"versão {versao} · build {quando:dd/MM HH:mm}"
-                    : $"build {quando:dd/MM HH:mm}";
+                return string.IsNullOrEmpty(exe) ? "" : $"build {System.IO.File.GetLastWriteTime(exe):dd/MM HH:mm}";
             }
             catch (Exception)
             {
@@ -2801,13 +2791,6 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool TemAtualizacao => AtualizacaoTag.Length > 0;
 
-    /// <summary>Com versão nova o ícone acende; sem ela fica apagado como o resto do rodapé.</summary>
-    public string CorDoIconeAtualizacao => TemAtualizacao ? "Accent" : "TextFaint";
-
-    public string DicaDoIconeAtualizacao => TemAtualizacao
-        ? $"Atualizar para a versão {AtualizacaoTag}"
-        : "Procurar atualização e, havendo versão nova, instalar";
-
     /// <summary>"GRepos 1.0.0.68", ou "GRepos (build local)": o que o Sobre das Configurações mostra.</summary>
     public string Versao => VersaoDoApp.Length > 0 ? "GRepos " + VersaoDoApp : "GRepos (build local)";
 
@@ -2848,10 +2831,9 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     /// <summary>
-    /// O clique da barra de status (o ícone e o convite) e o da paleta: um só resolve, como no
-    /// GTerm. Procura sempre, porque a versão vista ao abrir já pode ter sido passada por outra,
-    /// e havendo uma mais nova pergunta se atualiza. Eram dois cliques: o ícone só procurava e
-    /// avisava, e quem atualizava era o convite ao lado dele.
+    /// O clique do convite da barra de status e o da paleta: um só resolve, como no GTerm.
+    /// Procura sempre, porque a versão vista ao abrir já pode ter sido passada por outra, e
+    /// havendo uma mais nova pergunta se atualiza.
     /// </summary>
     [RelayCommand]
     private async Task AtualizacaoAsync()
@@ -2894,9 +2876,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     partial void OnAtualizacaoTagChanged(string value)
     {
-        foreach (var p in new[] { nameof(TemAtualizacao), nameof(CorDoIconeAtualizacao),
-                                  nameof(DicaDoIconeAtualizacao), nameof(RotuloDeAtualizar) })
-            OnPropertyChanged(p);
+        OnPropertyChanged(nameof(TemAtualizacao));
+        OnPropertyChanged(nameof(RotuloDeAtualizar));
 
         if (value.Length > 0) AtualizacaoAviso = $"Atualização {value} disponível";
     }

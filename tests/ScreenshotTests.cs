@@ -258,6 +258,76 @@ public class ScreenshotTests
         }
     }
 
+    /// <summary>
+    /// A nota do GRepos no GNotas (09/12): o filtro e as ações numa linha só, no alto, sem o nome
+    /// do app; o rodapé da lista na mesma linha da barra de status, que perdeu a versão para o Sobre.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task Linhas_da_lista_encontram_as_barras_ao_lado()
+    {
+        var home = Path.Combine(Path.GetTempPath(), "grepos-linhas-" + Path.GetRandomFileName());
+        var repo = Path.Combine(home, "Financeiro");
+        Directory.CreateDirectory(repo);
+        var antes = Environment.GetEnvironmentVariable("GREPOS_HOME");
+        Environment.SetEnvironmentVariable("GREPOS_HOME", home);
+        try
+        {
+            await Task.Run(() => GitService.RunAsync(repo, new[] { "init", "-q", "-b", "main" }));
+            var ws = new Workspace();
+            ws.Repos.Add(new Repo { Id = "fin", Name = "Financeiro", Path = repo });
+            WorkspaceStore.Save(ws);
+
+            var janela = new MainWindow();
+            var vm = (MainViewModel)janela.DataContext!;
+            await vm.InitAsync();
+            ShotJanela(janela, "linhas-alinhadas-painel", 1200, 500);
+            await janela.Carga;
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+            double Topo(Control c) => c.TranslatePoint(new Point(0, 0), janela)!.Value.Y;
+            double Base(Control c) => Topo(c) + c.Bounds.Height;
+            double Meio(Control c) => Topo(c) + c.Bounds.Height / 2;
+            var rodapeDaLista = janela.FindControl<Border>("RodapeDaLista")!;
+            var barraDeStatus = janela.FindControl<Border>("BarraDeStatus")!;
+            var topoDaLista = janela.FindControl<Grid>("TopoDaLista")!;
+
+            void ConfereLinhas(string quando)
+            {
+                // a primeira passada mostra a barra; a segunda a mede
+                ShotJanela(janela, "linhas-alinhadas-" + quando, 1200, 500);
+                Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+                ShotJanela(janela, "linhas-alinhadas-" + quando, 1200, 500);
+                Assert.Equal(Topo(barraDeStatus), Topo(rodapeDaLista), 1);
+
+                var caixa = janela.FindControl<TextBox>("CaixaFiltro")!;
+                var botoes = topoDaLista.Children.OfType<Button>().ToList();
+                Assert.Equal(3, botoes.Count);
+                foreach (var b in botoes)
+                    Assert.Equal(Meio(caixa), Meio(b), 1);
+            }
+
+            ConfereLinhas("painel");
+
+            vm.SelecionarRepositorio("fin");
+            Assert.True(vm.HasSelection);
+            ConfereLinhas("repositorio");
+            // com o repositório aberto, o filtro fica na faixa da barra de ferramentas
+            var barra = janela.FindControl<Border>("Barra")!;
+            Assert.True(barra.Bounds.Height > 0);
+            Assert.Equal(Base(barra), Base(topoDaLista) + topoDaLista.Margin.Bottom, 1);
+
+            // a versão e a data do build saíram do rodapé: ficam no Sobre das Configurações
+            Assert.DoesNotContain(barraDeStatus.GetVisualDescendants().OfType<TextBlock>(),
+                t => (t.Text ?? "").Contains("build") || (t.Text ?? "").Contains("versão"));
+            janela.Close();
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("GREPOS_HOME", antes);
+            try { Directory.Delete(home, true); } catch (Exception) { /* pasta temporária */ }
+        }
+    }
+
     /// <summary>Pasta, subpasta e repositórios na árvore; os caminhos não existem, só o desenho interessa.</summary>
     [AvaloniaFact]
     public async Task Sidebar_com_subgrupos()

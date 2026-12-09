@@ -64,7 +64,8 @@ depende do runtime antes do `Main` (exatamente a ordem do workflow).
 **Sempre publicar com `-o dist`.** Sem isso o `dotnet publish -r win-x64` grava em
 `app/bin/Release/net8.0/win-x64/publish/`, e sobra um executável antigo em
 `app/bin/Release/net8.0/` — já aconteceu de o usuário abrir o errado e testar a versão
-velha. A barra de status mostra a data do executável em uso, justamente para conferir.
+velha. O Sobre das Configurações mostra a data do executável em uso (`DataDoBuild`), ao lado da
+versão, justamente para conferir.
 
 **Notas da versão.** Antes de criar a tag `1.0.0.N`, acrescente a versão no topo de
 `app/Assets/notas-da-versao.md` (`## 1.0.0.N — dd/mm/aaaa` e os itens), escrita para quem
@@ -146,8 +147,9 @@ usa o app, não como assunto de commit. É o que aparece em Configurações → 
   a página na primeira visita); dentro, `Pagina`, `Campo` (nome, controle e `Ajuda` apagada) e
   `Opcoes` (escolhas curtas lado a lado, no lugar de ComboBox). O Salvar lê os controles, então eles
   nascem no construtor, não dentro da página. **Atualização é um clique só**, como no GTerm:
-  `AtualizacaoCommand` (ícone e convite da barra, paleta) procura, confere e pergunta; o botão do Sobre
-  procura (`ProcurarAtualizacaoCommand`) e, achando, vira o verde "Atualizar para X". Nos testes,
+  `AtualizacaoCommand` (convite da barra, paleta) procura, confere e pergunta; o botão do Sobre
+  procura (`ProcurarAtualizacaoCommand`) e, achando, vira o verde "Atualizar para X". Versão e procurar
+  atualização ficam só no Sobre (pedido de 09/12): na barra de status, só o convite de versão nova. Nos testes,
   `VersaoDoApp`, `ProcurarRelease`, `PodeTrocar` e `AbrirPagina` trocam a rede e o navegador.
 - O usuário das preferências só serve ao git se chegar em `GitService.CredentialUser`
   (feito no `InitAsync` e no `SetGithubUser`). Sem isso o git procura credencial sem
@@ -158,6 +160,10 @@ usa o app, não como assunto de commit. É o que aparece em Configurações → 
   ou `pequena`, e só ícone é `redonda`. Glifo sai de `Glifos`, nunca escrito direto. Menu: todo
   item com o glifo na cor da ação (`ItemDeMenu.Novo`, ou `MenuItem.Icon` no XAML), e
   `Todo_item_de_menu_tem_o_glifo_na_cor_da_acao` confere.
+- **Linhas que se encontram** (pedido de 09/12): o rodapé da lista (Configurações) e a barra de status
+  dividem a altura pelo `SharedSizeGroup="Rodape"`; o filtro da lista tem a altura da barra de
+  ferramentas (38). Não use grupo compartilhado no alto: sem repositório aberto a barra some, e o
+  grupo deixava uma faixa vazia em cima do Painel. `Linhas_da_lista_encontram_as_barras_ao_lado` confere.
 - **Estilo do conteúdo de botão com `>`**, nunca com descendente: o menu do botão é descendente
   lógico dele, e os itens saíam lado a lado (EV03 do GRemote). `Menus_dos_botoes_ficam_em_coluna`.
 - Operação destrutiva (descartar, dropar stash, remover repositório, excluir branch) sempre confirma antes.
