@@ -259,8 +259,9 @@ public class ScreenshotTests
     }
 
     /// <summary>
-    /// A nota do GRepos no GNotas (09/12): o filtro e as ações numa linha só, no alto, sem o nome
-    /// do app; o rodapé da lista na mesma linha da barra de status, que perdeu a versão para o Sobre.
+    /// A nota do GRepos no GNotas (09/12): o Painel no alto, na faixa da barra de ferramentas e com
+    /// folga em volta do texto, e embaixo dele o filtro e as ações numa linha só, sem o nome do app;
+    /// o rodapé da lista na mesma linha da barra de status, que perdeu a versão para o Sobre.
     /// </summary>
     [AvaloniaFact]
     public async Task Linhas_da_lista_encontram_as_barras_ao_lado()
@@ -290,6 +291,7 @@ public class ScreenshotTests
             var rodapeDaLista = janela.FindControl<Border>("RodapeDaLista")!;
             var barraDeStatus = janela.FindControl<Border>("BarraDeStatus")!;
             var topoDaLista = janela.FindControl<Grid>("TopoDaLista")!;
+            var botaoDoPainel = janela.FindControl<Button>("BotaoDoPainel")!;
 
             void ConfereLinhas(string quando)
             {
@@ -304,6 +306,12 @@ public class ScreenshotTests
                 Assert.Equal(3, botoes.Count);
                 foreach (var b in botoes)
                     Assert.Equal(Meio(caixa), Meio(b), 1);
+
+                // o Painel em cima do filtro, com folga no realce: o texto não encosta nas bordas
+                Assert.True(Base(botaoDoPainel) <= Topo(caixa), $"Painel em {Base(botaoDoPainel)}, filtro em {Topo(caixa)}");
+                var texto = botaoDoPainel.GetVisualDescendants().OfType<StackPanel>().First();
+                Assert.True(Topo(texto) - Topo(botaoDoPainel) >= 3, $"folga de {Topo(texto) - Topo(botaoDoPainel):0.#}");
+                Assert.True(Base(botaoDoPainel) - Base(texto) >= 3, $"folga de {Base(botaoDoPainel) - Base(texto):0.#}");
             }
 
             ConfereLinhas("painel");
@@ -311,10 +319,19 @@ public class ScreenshotTests
             vm.SelecionarRepositorio("fin");
             Assert.True(vm.HasSelection);
             ConfereLinhas("repositorio");
-            // com o repositório aberto, o filtro fica na faixa da barra de ferramentas
+            // com o repositório aberto, o Painel fica na faixa da barra de ferramentas
             var barra = janela.FindControl<Border>("Barra")!;
             Assert.True(barra.Bounds.Height > 0);
-            Assert.Equal(Base(barra), Base(topoDaLista) + topoDaLista.Margin.Bottom, 1);
+            Assert.Equal(Base(barra), Base(janela.FindControl<Panel>("EntradaDoPainel")!), 1);
+
+            // o clique no Painel solta o repositório e abre o painel geral
+            var centro = botaoDoPainel.TranslatePoint(new Point(botaoDoPainel.Bounds.Width / 2, botaoDoPainel.Bounds.Height / 2), janela)!.Value;
+            janela.MouseDown(centro, Avalonia.Input.MouseButton.Left);
+            janela.MouseUp(centro, Avalonia.Input.MouseButton.Left);
+            Assert.False(vm.HasSelection);
+            Assert.True(vm.PainelAtivo);
+            Assert.Null(janela.FindControl<ListBox>("TreeList")!.SelectedItem);
+            ShotJanela(janela, "linhas-alinhadas-painel-sob-o-cursor", 1200, 500);
 
             // a versão e a data do build saíram do rodapé: ficam no Sobre das Configurações
             Assert.DoesNotContain(barraDeStatus.GetVisualDescendants().OfType<TextBlock>(),

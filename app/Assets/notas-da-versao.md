@@ -1,3 +1,7 @@
+## 1.0.0.76 — 09/12/2026
+- **Painel no alto da lista**: o Painel voltou para cima, e o filtro com os botões fica logo abaixo dele. Arrastar um grupo para o Painel continua levando o grupo para o nível principal.
+- **Painel sem texto cortado**: o realce que aparece com o cursor sobre o Painel ficou mais alto e deixa folga em volta do nome e da contagem. Antes ele tinha a altura exata das duas linhas e parecia cortar a escrita.
+
 ## 1.0.0.75 — 09/12/2026
 - **Lista de repositórios mais enxuta**: o filtro e os botões de adicionar repositório, criar grupo e obter em todos ficam numa linha só, no alto, na altura da barra de ferramentas. O nome GRepos saiu de cima da lista, porque já aparece na barra de título, e a árvore começa mais acima.
 - **Rodapé alinhado**: a barra de status tem agora a altura do botão Configurações, e as duas linhas ficam na mesma altura.

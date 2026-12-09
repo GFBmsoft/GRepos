@@ -113,6 +113,10 @@ public sealed partial class MainViewModel : ObservableObject
     // -------------------------------------------------------------- estado
 
     [ObservableProperty] private ObservableCollection<SidebarNode> _tree = new();
+
+    /// <summary>A entrada do painel geral, no alto da sidebar (nula sem repositórios). É destino de arraste, como um grupo.</summary>
+    [ObservableProperty] private PainelNode? _noDoPainel;
+
     [ObservableProperty] private RepoNode? _selectedNode;
     [ObservableProperty] private string _filter = "";
     [ObservableProperty] private bool _scanning;
@@ -1768,16 +1772,10 @@ public sealed partial class MainViewModel : ObservableObject
                 r.Name.Contains(q, StringComparison.OrdinalIgnoreCase) ||
                 r.Path.Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
 
-        // painel geral no topo, separado dos grupos por uma linha
-        if (_ws.Repos.Count > 0)
-        {
-            nodes.Add(new PainelNode
-            {
-                Titulo = "Painel",
-                Subtitulo = $"{_ws.Repos.Count} repositório(s)",
-            });
-            nodes.Add(new SeparadorNode());
-        }
+        // o painel geral fica no alto da sidebar, acima do filtro: fora da lista, que o filtro corta
+        NoDoPainel = _ws.Repos.Count > 0
+            ? new PainelNode { Titulo = "Painel", Subtitulo = $"{_ws.Repos.Count} repositório(s)" }
+            : null;
 
         var minimalista = _ws.Settings.ArvoreMinimalista;
         var conhecidos = _ws.Groups.Select(g => g.Id).ToHashSet();

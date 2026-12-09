@@ -16,16 +16,11 @@ public abstract partial class SidebarNode : ObservableObject
     [ObservableProperty] private bool _alvoDeSoltar;
 }
 
-/// <summary>Entrada do painel geral, no topo da árvore.</summary>
+/// <summary>Entrada do painel geral, no alto da sidebar, acima do filtro (fora da árvore).</summary>
 public sealed partial class PainelNode : SidebarNode
 {
     public string Titulo { get; init; } = "Painel";
     public string Subtitulo { get; init; } = "";
-}
-
-/// <summary>Linha divisória: separa o painel dos grupos, sem virar item clicável.</summary>
-public sealed partial class SeparadorNode : SidebarNode
-{
 }
 
 public sealed partial class GroupNode : SidebarNode

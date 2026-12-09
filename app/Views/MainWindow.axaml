@@ -30,14 +30,40 @@
       <Grid>
         <Grid.RowDefinitions>
           <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
           <RowDefinition Height="*" />
           <RowDefinition Height="Auto" SharedSizeGroup="Rodape" />
         </Grid.RowDefinitions>
 
+        <!-- o painel geral no alto, na faixa da barra de ferramentas (38), com o filtro embaixo.
+             O realce tem folga em volta das duas linhas de texto: com a altura delas, parecia
+             cortar a escrita. Recebe arraste como um grupo: soltar um grupo aqui o leva ao nível
+             principal (ArrasteNaArvore) -->
+        <Panel Grid.Row="0" x:Name="EntradaDoPainel" Margin="8,2,8,0" Height="36"
+               IsVisible="{Binding NoDoPainel, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <Panel DataContext="{Binding NoDoPainel}">
+            <Button x:Name="BotaoDoPainel" Classes="secaoTopo" Padding="10,0" Click="OnPainelClick"
+                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center"
+                    ToolTip.Tip="Ver todos os repositórios em cartões">
+              <Grid ColumnDefinitions="Auto,*">
+                <TextBlock Grid.Column="0" Text="&#xE80F;" FontSize="12" Classes="faint"
+                           FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets,Segoe UI Symbol"
+                           VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Titulo}" FontSize="11.5" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding Subtitulo}" Classes="faint" FontSize="10" />
+                </StackPanel>
+              </Grid>
+            </Button>
+            <Border CornerRadius="6" BorderThickness="1.5" IsHitTestVisible="False"
+                    BorderBrush="{DynamicResource Accent}" IsVisible="{Binding AlvoDeSoltar}" />
+          </Panel>
+        </Panel>
+
         <!-- o filtro e as ações numa linha só, como a pesquisa do GTerm; o nome do app fica na
-             barra de título. Tem a altura da barra de ferramentas (38), para o filtro ficar na
-             faixa dela. Cada ação com uma cor da paleta: verde acrescenta, roxo agrupa, azul atualiza -->
-        <Grid Grid.Row="0" x:Name="TopoDaLista" Classes="pesquisa" ColumnDefinitions="*,Auto,Auto,Auto"
+             barra de título. Cada ação com uma cor da paleta: verde acrescenta, roxo agrupa, azul atualiza -->
+        <Grid Grid.Row="1" x:Name="TopoDaLista" Classes="pesquisa" ColumnDefinitions="*,Auto,Auto,Auto"
               Margin="10,5">
           <TextBox Grid.Column="0" x:Name="CaixaFiltro" Classes="pesquisa"
                    Watermark="Filtrar   Ctrl+F"
@@ -63,7 +89,7 @@
           </Button>
         </Grid>
 
-        <ListBox Grid.Row="1" x:Name="TreeList" ItemsSource="{Binding Tree}"
+        <ListBox Grid.Row="2" x:Name="TreeList" ItemsSource="{Binding Tree}"
                  SelectionChanged="OnTreeSelectionChanged">
           <ListBox.Styles>
             <!-- o realce do container é retangular e vazava por fora da pílula:
@@ -95,31 +121,6 @@
           </ListBox.Styles>
 
           <ListBox.DataTemplates>
-
-            <!-- painel geral, no topo -->
-            <DataTemplate DataType="vm:PainelNode">
-              <Panel>
-              <Border Margin="8,4,8,2" CornerRadius="6" BorderThickness="1.5" IsHitTestVisible="False"
-                      BorderBrush="{DynamicResource Accent}" IsVisible="{Binding AlvoDeSoltar}" />
-              <Border Classes="linha" CornerRadius="5" Margin="8,4,8,2"
-                      ToolTip.Tip="Ver todos os repositórios em cartões">
-                <Grid ColumnDefinitions="Auto,*" Height="28" Margin="10,0">
-                  <TextBlock Grid.Column="0" Text="&#xE80F;" FontSize="12" Classes="faint"
-                             FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets,Segoe UI Symbol"
-                             VerticalAlignment="Center" />
-                  <StackPanel Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Titulo}" FontSize="11.5" FontWeight="SemiBold" />
-                    <TextBlock Text="{Binding Subtitulo}" Classes="faint" FontSize="10" />
-                  </StackPanel>
-                </Grid>
-              </Border>
-              </Panel>
-            </DataTemplate>
-
-            <!-- divisória: não é item clicável, só separa o painel dos grupos -->
-            <DataTemplate DataType="vm:SeparadorNode">
-              <Border Height="1" Margin="12,5" Background="{DynamicResource Border}" />
-            </DataTemplate>
 
             <!-- cabeçalho do grupo: pílula com a cor do grupo como acento suave -->
             <DataTemplate DataType="vm:GroupNode">
@@ -236,7 +237,7 @@
         </ListBox>
 
         <!-- configurações no rodapé da sidebar, longe das ações do dia a dia -->
-        <Border Grid.Row="2" x:Name="RodapeDaLista" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Padding="8,6">
+        <Border Grid.Row="3" x:Name="RodapeDaLista" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Padding="8,6">
           <Button Classes="secaoTopo" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                   Padding="2,2,8,2" ToolTip.Tip="Configurações: aparência, contas, terminal, a versão e as notas da versão"
                   Command="{Binding OpenSettingsCommand}">

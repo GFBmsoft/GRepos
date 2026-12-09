@@ -161,9 +161,11 @@ usa o app, não como assunto de commit. É o que aparece em Configurações → 
   item com o glifo na cor da ação (`ItemDeMenu.Novo`, ou `MenuItem.Icon` no XAML), e
   `Todo_item_de_menu_tem_o_glifo_na_cor_da_acao` confere.
 - **Linhas que se encontram** (pedido de 09/12): o rodapé da lista (Configurações) e a barra de status
-  dividem a altura pelo `SharedSizeGroup="Rodape"`; o filtro da lista tem a altura da barra de
-  ferramentas (38). Não use grupo compartilhado no alto: sem repositório aberto a barra some, e o
-  grupo deixava uma faixa vazia em cima do Painel. `Linhas_da_lista_encontram_as_barras_ao_lado` confere.
+  dividem a altura pelo `SharedSizeGroup="Rodape"`; o Painel, no alto da lista, tem a altura da barra
+  de ferramentas (38), com o filtro embaixo. Não use grupo compartilhado no alto: sem repositório aberto
+  a barra some, e o grupo deixava uma faixa vazia em cima do Painel. O Painel fica **fora da árvore**
+  (`NoDoPainel`, acima do filtro) e recebe o soltar pelo `ArrasteNaArvore`, que liga os dois.
+  `Linhas_da_lista_encontram_as_barras_ao_lado` confere.
 - **Estilo do conteúdo de botão com `>`**, nunca com descendente: o menu do botão é descendente
   lógico dele, e os itens saíam lado a lado (EV03 do GRemote). `Menus_dos_botoes_ficam_em_coluna`.
 - Operação destrutiva (descartar, dropar stash, remover repositório, excluir branch) sempre confirma antes.

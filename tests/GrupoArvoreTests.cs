@@ -367,7 +367,7 @@ public class ArvoreComSubgruposTests
     public Task Soltar_um_grupo_no_painel_o_leva_ao_nivel_principal() => Com((main, d) =>
     {
         var (_, _, nfe) = Montar(main);
-        var painel = main.Tree.OfType<PainelNode>().Single();
+        var painel = main.NoDoPainel!;
 
         Assert.True(main.Soltar(NoDoGrupo(main, "NFe"), painel));
         Assert.Null(main.Groups.Single(g => g.Id == nfe).ParentId);

@@ -1371,7 +1371,7 @@ public class UiSmokeTests
         // a moldura de destino é só um estado do nó: liga e a linha é redesenhada sem erro
         var destino = vm.Tree.OfType<GroupNode>().Single(g => g.Name == "DBISAM");
         destino.AlvoDeSoltar = true;
-        vm.Tree.OfType<PainelNode>().Single().AlvoDeSoltar = true;
+        vm.NoDoPainel!.AlvoDeSoltar = true;
         window.Measure(new Size(900, 600));
         window.Arrange(new Rect(0, 0, 900, 600));
 

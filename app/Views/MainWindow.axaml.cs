@@ -30,7 +30,8 @@ public partial class MainWindow : Window, IDialogService
 
         // arrastar um repositório para outro grupo, ou um grupo para dentro de outro. Fica
         // aqui, e não com o resto da árvore, porque precisa do view model já criado
-        if (this.FindControl<ListBox>("TreeList") is { } arvore) ArrasteNaArvore.Habilitar(arvore, _vm);
+        if (this.FindControl<ListBox>("TreeList") is { } arvore && this.FindControl<Control>("EntradaDoPainel") is { } painel)
+            ArrasteNaArvore.Habilitar(arvore, painel, _vm);
 
         // o aviso compacto só vai para a barra quando o vão ao lado do Desfazer o comporta
         if (this.FindControl<Panel>("VaoDaBarra") is { } vao)
@@ -313,6 +314,13 @@ public partial class MainWindow : Window, IDialogService
         e.Handled = true;
     }
 
+    /// <summary>O Painel, no alto da sidebar: tira a seleção da árvore e abre o painel geral.</summary>
+    private void OnPainelClick(object? sender, RoutedEventArgs e)
+    {
+        if (this.FindControl<ListBox>("TreeList") is { } arvore) arvore.SelectedItem = null;
+        _vm.MostrarPainel(null);
+    }
+
     // a ListBox mistura grupos, pares e repositórios: só repositório vira seleção
     private void OnTreeSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
@@ -330,11 +338,6 @@ public partial class MainWindow : Window, IDialogService
                 _vm.MostrarPainel(group.Id.Length == 0 ? "" : group.Id);
                 _vm.ToggleGroupCommand.Execute(group);
                 break;
-            case PainelNode:
-                list.SelectedItem = null;
-                _vm.MostrarPainel(null);
-                break;
-            case SeparadorNode:
             case PairNode:
                 list.SelectedItem = _vm.SelectedNode;
                 break;

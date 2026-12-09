@@ -23,7 +23,8 @@ public static class ArrasteNaArvore
     /// <summary>Distância antes de o clique virar arraste: um clique tremido não arrasta.</summary>
     private const double Folga = 6;
 
-    public static void Habilitar(ListBox arvore, MainViewModel vm)
+    /// <param name="painel">A entrada do Painel, acima do filtro e fora da árvore: soltar um grupo nela o leva ao nível principal.</param>
+    public static void Habilitar(ListBox arvore, Control painel, MainViewModel vm)
     {
         Point? inicio = null;
         SidebarNode? origem = null;
@@ -94,25 +95,29 @@ public static class ArrasteNaArvore
             arvore.SelectedItem = clicado;
         }, RoutingStrategies.Tunnel);
 
-        arvore.AddHandler(DragDrop.DragOverEvent, (_, e) =>
+        DragDrop.SetAllowDrop(painel, true);
+        foreach (var recebe in new Control[] { arvore, painel })
         {
-            var alvo = e.DataTransfer.Contains(Formato) ? NoSob(e.Source) : null;
-            var cabe = vm.PodeSoltar(origem, alvo, out var destino);
+            recebe.AddHandler(DragDrop.DragOverEvent, (_, e) =>
+            {
+                var alvo = e.DataTransfer.Contains(Formato) ? NoSob(e.Source) : null;
+                var cabe = vm.PodeSoltar(origem, alvo, out var destino);
 
-            // o destaque vai no grupo que recebe, mesmo com o ponteiro sobre um repositório dele
-            Destacar(cabe ? Recebedor(vm, alvo, destino) : null);
-            e.DragEffects = cabe ? DragDropEffects.Move : DragDropEffects.None;
-        });
+                // o destaque vai no grupo que recebe, mesmo com o ponteiro sobre um repositório dele
+                Destacar(cabe ? Recebedor(vm, alvo, destino) : null);
+                e.DragEffects = cabe ? DragDropEffects.Move : DragDropEffects.None;
+            });
 
-        arvore.AddHandler(DragDrop.DragLeaveEvent, (_, _) => Destacar(null));
+            recebe.AddHandler(DragDrop.DragLeaveEvent, (_, _) => Destacar(null));
 
-        arvore.AddHandler(DragDrop.DropEvent, (_, e) =>
-        {
-            var arrastado = origem;
-            var alvo = NoSob(e.Source);
-            Destacar(null);
-            if (e.DataTransfer.Contains(Formato)) vm.Soltar(arrastado, alvo);
-        });
+            recebe.AddHandler(DragDrop.DropEvent, (_, e) =>
+            {
+                var arrastado = origem;
+                var alvo = NoSob(e.Source);
+                Destacar(null);
+                if (e.DataTransfer.Contains(Formato)) vm.Soltar(arrastado, alvo);
+            });
+        }
     }
 
     /// <summary>O nó que fica destacado: o grupo de destino, ou o Painel quando é o nível principal.</summary>
