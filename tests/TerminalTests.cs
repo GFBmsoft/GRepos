@@ -190,40 +190,56 @@ public class TerminalTests
     [AvaloniaFact]
     public void InversoComACorPadraoTrocaTextoEFundo()
     {
-        var fundo = Avalonia.Media.Color.FromRgb(0x14, 0x15, 0x1B);
+        // dez blocos como o começo do prompt, e o resto da linha em espaços inversos sem cor. O
+        // bloco aqui é o glifo da fonte, de borda suavizada: o ponto fica no meio da terceira célula
+        var cores = Pixels("\x1b[38;2;255;233;170;49m\x1b[7m" + new string('█', 10) + "\x1b[0m\x1b[7m" + new string(' ', 30) + "\x1b[0m",
+            (18, 8), (150, 8));
+
+        Assert.Equal(FundoPadrao, cores[0]); // o texto inverso fica na cor do fundo
+        Assert.Equal(Avalonia.Media.Colors.White, cores[1]); // e o fundo inverso, na do texto
+    }
+
+    /// <summary>
+    /// Cor RGB com vermelho e verde em zero continua RGB: o XTerm.NET devolve só o número, e o azul
+    /// puro (255) saía como a cor 255 da paleta, cinza.
+    /// </summary>
+    [AvaloniaFact]
+    public void CorRgbNaoViraCorDaPaleta()
+    {
+        var cores = Pixels("\x1b[48;2;0;0;255m" + new string(' ', 30) + "\x1b[0m", (18, 8));
+
+        Assert.Equal(Avalonia.Media.Color.FromRgb(0, 0, 255), cores[0]);
+    }
+
+    private static readonly Avalonia.Media.Color FundoPadrao = Avalonia.Media.Color.FromRgb(0x14, 0x15, 0x1B);
+
+    /// <summary>O texto escrito num terminal de 300 x 100 e a cor de cada ponto, já desenhado.</summary>
+    private static Avalonia.Media.Color[] Pixels(string texto, params (int X, int Y)[] pontos)
+    {
         var modelo = new AvaloniaTerminal.TerminalControlModel();
-        var controle = new AvaloniaTerminal.TerminalControl { Model = modelo, DefaultBackground = new Avalonia.Media.SolidColorBrush(fundo) };
+        var controle = new AvaloniaTerminal.TerminalControl { Model = modelo, DefaultBackground = new Avalonia.Media.SolidColorBrush(FundoPadrao) };
         var janela = new Avalonia.Controls.Window { Width = 300, Height = 100, Content = controle };
         janela.Show();
         Dispatcher.UIThread.RunJobs();
-
-        // dez blocos como o começo do prompt, e o resto da linha em espaços inversos sem cor
-        modelo.Feed("\x1b[38;2;255;233;170;49m\x1b[7m" + new string('█', 10) + "\x1b[0m\x1b[7m" + new string(' ', 30) + "\x1b[0m");
-        Dispatcher.UIThread.RunJobs();
+        modelo.Feed(texto);
 
         // na suíte inteira o quadro às vezes ainda é o de antes do texto (só o fundo): captura
-        // de novo até alguma das duas metades sair do fundo, certa ou errada. O bloco aqui é o
-        // glifo da fonte, de borda suavizada: o ponto fica no meio da terceira célula
-        Avalonia.Media.Imaging.WriteableBitmap? quadro = null;
-        for (var i = 0; i < 50 && (quadro is null || (Pixel(quadro, 18, 8) == fundo && Pixel(quadro, 150, 8) == fundo)); i++)
+        // de novo até algum ponto sair do fundo, certo ou errado
+        var cores = new Avalonia.Media.Color[pontos.Length];
+        for (var vez = 0; vez < 50 && Array.TrueForAll(cores, c => c == FundoPadrao || c == default); vez++)
         {
-            quadro?.Dispose();
             Dispatcher.UIThread.RunJobs();
-            quadro = janela.CaptureRenderedFrame()!;
+            using var quadro = janela.CaptureRenderedFrame()!;
+            using var bits = quadro.Lock();
+            for (var i = 0; i < pontos.Length; i++)
+            {
+                var cor = Avalonia.Media.Color.FromUInt32((uint)System.Runtime.InteropServices.Marshal.ReadInt32(bits.Address, (pontos[i].Y * bits.RowBytes) + (pontos[i].X * 4)));
+                cores[i] = bits.Format == Avalonia.Platform.PixelFormats.Rgba8888 ? Avalonia.Media.Color.FromArgb(cor.A, cor.B, cor.G, cor.R) : cor;
+            }
         }
 
-        Assert.Equal(fundo, Pixel(quadro!, 18, 8)); // o texto inverso fica na cor do fundo
-        Assert.Equal(Avalonia.Media.Colors.White, Pixel(quadro!, 150, 8)); // e o fundo inverso, na do texto
-        quadro!.Dispose();
         janela.Close();
-
-        static Avalonia.Media.Color Pixel(Avalonia.Media.Imaging.WriteableBitmap quadro, int x, int y)
-        {
-            using var pixels = quadro.Lock();
-            var c = (uint)System.Runtime.InteropServices.Marshal.ReadInt32(pixels.Address, (y * pixels.RowBytes) + (x * 4));
-            var cor = Avalonia.Media.Color.FromUInt32(c);
-            return pixels.Format == Avalonia.Platform.PixelFormats.Rgba8888 ? Avalonia.Media.Color.FromArgb(cor.A, cor.B, cor.G, cor.R) : cor;
-        }
+        return cores;
     }
 
     private sealed class SemDialogos : IDialogService

@@ -626,12 +626,22 @@ public partial class TerminalControlModel : AvaloniaObject
         }
     }
 
+    // GRepos: a cor RGB leva um bit acima das 24 dela. O XTerm.NET devolve só o número, e
+    // 38;2;0;0;255 (255) saía como a cor 255 da paleta, cinza; 0;1;0 (256), como a padrão
+    internal const int CorRgb = 1 << 24;
+
+    internal static int CorDoTexto(AttributeData attribute) =>
+        attribute.GetFgColor() | (attribute.GetFgColorMode() == (int)XTerm.Common.ColorMode.RGB ? CorRgb : 0);
+
+    internal static int CorDoFundo(AttributeData attribute) =>
+        attribute.GetBgColor() | (attribute.GetBgColorMode() == (int)XTerm.Common.ColorMode.RGB ? CorRgb : 0);
+
     private static ViewportStyleKey CreateStyleKey(BufferCell cell)
     {
         var attribute = cell.Attributes;
 
-        int fg = attribute.GetFgColor();
-        int bg = attribute.GetBgColor();
+        int fg = CorDoTexto(attribute);
+        int bg = CorDoFundo(attribute);
 
         if (attribute.IsInverse())
         {

@@ -1713,8 +1713,8 @@ public partial class TerminalControl : Grid
         }
 
         var attribute = cell.Attributes;
-        var fg = attribute.GetFgColor();
-        var bg = attribute.GetBgColor();
+        var fg = TerminalControlModel.CorDoTexto(attribute);
+        var bg = TerminalControlModel.CorDoFundo(attribute);
         if (attribute.IsInverse())
         {
             (fg, bg) = (bg, fg);
