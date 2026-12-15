@@ -129,17 +129,23 @@ public class BranchesNaTelaTests
         {
             var (janela, vm) = await Abrir(dir);
 
+            // a troca (e o merge) liga o Busy antes do primeiro await: desligado logo depois do
+            // gesto, nada começou. Esperar o efeito com tempo fixo passava com a máquina lenta
+
             // apertou numa linha e soltou em outra: é o gesto de mesclar, não um clique
             janela.MouseDown(Centro(janela, "estoque"), MouseButton.Left);
             janela.MouseUp(Centro(janela, "boleto"), MouseButton.Left);
-
-            janela.MouseDown(Centro(janela, "boleto"), MouseButton.Right);
-            janela.MouseUp(Centro(janela, "boleto"), MouseButton.Right);
+            Assert.False(vm.Busy, "soltar em outra linha começou uma operação");
 
             janela.MouseDown(Centro(janela, "main"), MouseButton.Left);
             janela.MouseUp(Centro(janela, "main"), MouseButton.Left);
+            Assert.False(vm.Busy, "clicar na branch atual começou uma operação");
 
-            await Task.Delay(300);
+            // por último: o menu que ele abre fica com o clique seguinte, que só o fecha
+            janela.MouseDown(Centro(janela, "boleto"), MouseButton.Right);
+            janela.MouseUp(Centro(janela, "boleto"), MouseButton.Right);
+            Assert.False(vm.Busy, "o clique direito começou uma operação");
+
             Avalonia.Threading.Dispatcher.UIThread.RunJobs();
             Assert.EndsWith("/main", Cabeca(dir));
             Assert.True(janela.IsVisible);
