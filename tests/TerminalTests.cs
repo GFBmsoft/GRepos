@@ -182,6 +182,50 @@ public class TerminalTests
         janela.Close();
     }
 
+    /// <summary>
+    /// Vídeo inverso (SGR 7) com a cor padrão troca o texto e o fundo do terminal, como no Windows
+    /// Terminal. O oh-my-posh (tema paradox) abre o prompt com um triângulo (U+E0B0) amarelo de
+    /// fundo padrão, inverso: ele saía branco, e o inverso sem cor nenhuma não invertia.
+    /// </summary>
+    [AvaloniaFact]
+    public void InversoComACorPadraoTrocaTextoEFundo()
+    {
+        var fundo = Avalonia.Media.Color.FromRgb(0x14, 0x15, 0x1B);
+        var modelo = new AvaloniaTerminal.TerminalControlModel();
+        var controle = new AvaloniaTerminal.TerminalControl { Model = modelo, DefaultBackground = new Avalonia.Media.SolidColorBrush(fundo) };
+        var janela = new Avalonia.Controls.Window { Width = 300, Height = 100, Content = controle };
+        janela.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        // dez blocos como o começo do prompt, e o resto da linha em espaços inversos sem cor
+        modelo.Feed("\x1b[38;2;255;233;170;49m\x1b[7m" + new string('█', 10) + "\x1b[0m\x1b[7m" + new string(' ', 30) + "\x1b[0m");
+        Dispatcher.UIThread.RunJobs();
+
+        // na suíte inteira o quadro às vezes ainda é o de antes do texto (só o fundo): captura
+        // de novo até alguma das duas metades sair do fundo, certa ou errada. O bloco aqui é o
+        // glifo da fonte, de borda suavizada: o ponto fica no meio da terceira célula
+        Avalonia.Media.Imaging.WriteableBitmap? quadro = null;
+        for (var i = 0; i < 50 && (quadro is null || (Pixel(quadro, 18, 8) == fundo && Pixel(quadro, 150, 8) == fundo)); i++)
+        {
+            quadro?.Dispose();
+            Dispatcher.UIThread.RunJobs();
+            quadro = janela.CaptureRenderedFrame()!;
+        }
+
+        Assert.Equal(fundo, Pixel(quadro!, 18, 8)); // o texto inverso fica na cor do fundo
+        Assert.Equal(Avalonia.Media.Colors.White, Pixel(quadro!, 150, 8)); // e o fundo inverso, na do texto
+        quadro!.Dispose();
+        janela.Close();
+
+        static Avalonia.Media.Color Pixel(Avalonia.Media.Imaging.WriteableBitmap quadro, int x, int y)
+        {
+            using var pixels = quadro.Lock();
+            var c = (uint)System.Runtime.InteropServices.Marshal.ReadInt32(pixels.Address, (y * pixels.RowBytes) + (x * 4));
+            var cor = Avalonia.Media.Color.FromUInt32(c);
+            return pixels.Format == Avalonia.Platform.PixelFormats.Rgba8888 ? Avalonia.Media.Color.FromArgb(cor.A, cor.B, cor.G, cor.R) : cor;
+        }
+    }
+
     private sealed class SemDialogos : IDialogService
     {
         public Task<bool> ConfirmAsync(string title, string message) => Task.FromResult(false);

@@ -1,3 +1,6 @@
+## 1.0.0.77 — 15/12/2026
+- **Terminal com o vídeo inverso certo**: o texto invertido sem cor própria (a seleção do PowerShell, a barra do `less` e do `nano`) passa a sair com o fundo na cor do texto, e o começo do prompt do oh-my-posh no tema paradox, que aparecia como um triângulo branco, sai como um recorte escuro na faixa amarela, como no Windows Terminal.
+
 ## 1.0.0.76 — 09/12/2026
 - **Painel no alto da lista**: o Painel voltou para cima, e o filtro com os botões fica logo abaixo dele. Arrastar um grupo para o Painel continua levando o grupo para o nível principal.
 - **Painel sem texto cortado**: o realce que aparece com o cursor sobre o Painel ficou mais alto e deixa folga em volta do nome e da contagem. Antes ele tinha a altura exata das duas linhas e parecia cortar a escrita.
