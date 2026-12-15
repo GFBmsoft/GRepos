@@ -1,3 +1,6 @@
+## 1.0.0.79 — 15/12/2026
+- **Terminal em tons de cinza, como no Windows Terminal**: o texto do terminal deixa de sair com as franjas coloridas do ClearType, que afinavam o traço e o deixavam diferente do Windows Terminal.
+
 ## 1.0.0.78 — 15/12/2026
 - **Terminal com as cores RGB certas**: o azul puro saía cinza, alguns azuis escuros saíam como outra cor da paleta, e um tom quase preto virava a cor padrão do texto. Vale para o texto e para o fundo, no prompt e nos programas que pintam com cores RGB.
 

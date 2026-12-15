@@ -77,6 +77,8 @@ public partial class TerminalControl : Grid
         _scrollBarColumn = ColumnDefinitions[1];
 
         _surface = new TerminalSurface(this);
+        // GRepos: texto em tons de cinza, como no Windows Terminal; o ClearType padrão saía fino e com franjas coloridas
+        RenderOptions.SetTextRenderingMode(_surface, TextRenderingMode.Antialias);
         SetColumn(_surface, 0);
         Children.Add(_surface);
 

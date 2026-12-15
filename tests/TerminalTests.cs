@@ -211,6 +211,17 @@ public class TerminalTests
         Assert.Equal(Avalonia.Media.Color.FromRgb(0, 0, 255), cores[0]);
     }
 
+    /// <summary>
+    /// Texto em tons de cinza, como no Windows Terminal: com o ClearType padrão o prompt do
+    /// oh-my-posh saía fino e com franjas coloridas perto do WT.
+    /// </summary>
+    [AvaloniaFact]
+    public void TextoDoTerminalSaiEmTonsDeCinza()
+    {
+        var controle = new AvaloniaTerminal.TerminalControl();
+        Assert.Equal(Avalonia.Media.TextRenderingMode.Antialias, Avalonia.Media.RenderOptions.GetTextRenderingMode(controle.Children[0]));
+    }
+
     private static readonly Avalonia.Media.Color FundoPadrao = Avalonia.Media.Color.FromRgb(0x14, 0x15, 0x1B);
 
     /// <summary>O texto escrito num terminal de 300 x 100 e a cor de cada ponto, já desenhado.</summary>
