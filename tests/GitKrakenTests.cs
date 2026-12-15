@@ -186,7 +186,8 @@ public class GitKrakenTests
             Escrever(dir, "a.txt", "um\nDOIS\ntres\nquatro\n");
             var (vm, _) = Changes(dir);
             await vm.ReloadAsync();
-            await Task.Delay(200); // o diff carrega em segundo plano ao selecionar
+            // o diff carrega em segundo plano ao selecionar; na suíte inteira passava dos 200 ms fixos
+            await Espera.Ate(() => vm.Diff.Rows.OfType<DiffTextRow>().Any(l => l.IsAdd && l.Line.Text == "quatro"));
 
             var linhas = vm.Diff.Rows.OfType<DiffTextRow>().ToList();
             vm.Diff.AlternarLinha(linhas.Single(l => l.IsAdd && l.Line.Text == "quatro"), false);
